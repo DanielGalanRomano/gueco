@@ -2,65 +2,133 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GUECO: flujo de la app</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gooeco</title>
+<meta name="claude:search" content="Gooeco es un prototipo de app de turnos de último minuto para peluquerías, estética y masajes. Se ve la agenda del día, se filtra por rubro y barrio y se contacta por WhatsApp. Estilo Airbnb en azul.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
 <style>
-:root{color-scheme:light;--c:#0070f3;--s:#eef6ff;--l:#cfe3fc}
+:root{--c:#002bb4;--on:#fff;--bg:#fff;--t:#1c2030;--m:#666c80;--s:#f3f5fb;--l:#e3e6f0;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+:root{color-scheme:light;background:#fff}
 *{box-sizing:border-box}
-body{margin:0;background:#fff;color:var(--c);font:16px/1.5 Manrope,system-ui,sans-serif}
-#app{max-width:420px;margin:auto;min-height:100vh;display:flex;flex-direction:column;border-inline:1px solid var(--l)}
-header{padding:16px 20px;font-weight:800;font-size:22px}
-main{flex:1;padding:0 20px 24px}
-h1{font-size:34px;line-height:1.1;letter-spacing:-.03em;margin:12px 0}
-nav{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--l);display:grid;grid-template-columns:repeat(4,1fr);padding:6px}
-nav button{border:0;padding:4px;font-size:13px}
-button,.b,input,select{font:600 16px Manrope,system-ui,sans-serif;min-height:48px;border-radius:14px;border:1.5px solid var(--c);color:var(--c);background:#fff;padding:0 14px;min-width:0;width:100%}
-button,.b{cursor:pointer}
-.b{display:flex;align-items:center;justify-content:center;text-decoration:none}
-.p,[aria-pressed=true]{background:var(--c);color:#fff}
-nav [aria-pressed=true]{border-radius:10px}
-.c{background:var(--s);border-radius:16px;padding:14px;margin-bottom:10px}
-.c b{font-size:22px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}
-.chips button{width:auto;flex:none}
-label{display:grid;gap:4px;margin-bottom:12px;font-size:14px}
-.st{display:grid;gap:10px;margin-top:12px}
+body{margin:0;background:var(--bg);color:var(--t);font:13px/1.4 Manrope,system-ui,sans-serif}
+#app{max-width:420px;margin:auto;padding:0 14px 70px}
+header{padding:10px 0 6px}header b{font-size:18px;color:var(--c);font-weight:800}header div,small{color:var(--m);font-size:11px}
+h1{font-size:17px;margin:8px 0}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tabs{display:flex;gap:16px;overflow-x:auto;border-bottom:1px solid var(--l)}
+.tabs button,nav button{background:none;border:0;border-radius:0;color:var(--m);display:grid;justify-items:center;gap:2px;padding:5px 0;font-size:11px;min-height:0;flex:none}
+.tabs [aria-pressed=true]{color:var(--c);box-shadow:inset 0 -2px var(--c)}nav [aria-pressed=true]{color:var(--c)}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:420px;margin:auto;display:flex;justify-content:space-around;background:var(--bg);border-top:1px solid var(--l);padding-bottom:env(safe-area-inset-bottom,0)}
+button,.b,input,select{font:600 12px Manrope,system-ui,sans-serif;min-height:32px;border-radius:8px;border:1px solid var(--l);background:var(--bg);color:var(--t);padding:4px 10px}
+button,.b{cursor:pointer}.b{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.p{background:var(--c);border-color:var(--c);color:var(--on)}
+input,select{width:100%;min-width:0;font-weight:400}
+label{display:grid;gap:2px;margin-bottom:8px;font-size:11px;color:var(--m)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.f{margin:8px 0}.ck{display:flex;gap:6px;align-items:center;margin-top:6px}.ck input{width:auto;min-height:0}
+.r{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;margin-bottom:6px;background:var(--s)}
+.r>time{font-weight:800;color:var(--c);width:36px;flex:none}.r>div{flex:1;min-width:0}
+.free{background:var(--bg);border:1.5px dashed var(--c)}
+.new{color:var(--c);font-weight:800;font-size:10px}
+s{color:var(--m);font-size:11px}.price{font-size:16px;font-weight:800}
+.card{border:1px solid var(--l);border-radius:12px;padding:12px;margin-bottom:10px}
+.cover{height:100px;border-radius:12px;background:var(--s) center/cover}
+.logo{width:56px;height:56px;border-radius:10px;background:var(--c) center/cover;color:var(--on);display:grid;place-items:center;font-size:22px;font-weight:800;border:2px solid var(--bg);flex:none}
+.head{display:flex;gap:10px;align-items:end;margin:-24px 0 8px 10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px}.stats b{display:block;font-size:18px;color:var(--c)}
+.full{width:100%}.msg{color:var(--c);font-weight:600}
 </style>
 </head>
 <body>
-<div id="app"><header>GUECO</header><main id="m"></main><nav id="nav"></nav></div>
+<div id="app"><header><b>Gooeco</b><div>Aprovechá el día, aprovechá el precio.</div></header><main id="m"></main></div>
+<nav id="nav"></nav>
 <script>
-const R=['Peluquería','Psicología','Salud','Belleza','Otros'];
-const demo='1100000000';
-let T=[
-{id:1,r:'Peluquería',s:'Corte y color',n:'Estudio Sofi (ejemplo)',z:'Centro',h:'14:30',v:20000,w:demo,e:'libre'},
-{id:2,r:'Psicología',s:'Sesión individual',n:'Consultorio Vera (ejemplo)',z:'Centro',h:'16:00',v:30000,w:demo,e:'libre'},
-{id:3,r:'Salud',s:'Dermatología',n:'Consultorio Paz (ejemplo)',z:'Norte',h:'17:15',v:40000,w:demo,e:'libre'}];
-let v='inicio',sel=null,rubro='',nombre='',msg='';
-const $=i=>document.getElementById(i);
-const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const $=s=>document.querySelector(s);
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const plata=x=>'$'+Math.round(x).toLocaleString('es-AR');
-const tel=x=>{const d=x.replace(/\D/g,'').replace(/^54/,'').replace(/^9/,'').replace(/^0/,'');return d.length===10?d:''};
-const wa=t=>'https://wa.me/549'+t.w+'?text='+encodeURIComponent(`Hola, soy ${nombre||'un cliente de GUECO'}. Quiero el turno de hoy ${t.h} (${t.s}) por ${plata(t.v*.7)}. ¿Sigue libre?`);
-const go=(x,id)=>{v=x;if(id)sel=T.find(t=>t.id===id);draw();scrollTo(0,0)};
-const card=t=>`<div class="c"><b>${esc(t.h)}</b> ${esc(t.s)}<div>${esc(t.n)}, ${esc(t.z)}</div><p><s>${plata(t.v)}</s> <strong>${plata(t.v*.7)}</strong></p><button onclick="go('detalle',${t.id})">Ver turno</button></div>`;
-const screens={
-inicio:()=>`<h1>Turnos libres para hoy, con 30% menos</h1><p>Elegí cómo querés usar GUECO.</p><div class="st"><button class="p" onclick="go('rubro')">Busco un turno</button><button onclick="go('publicar')">Publico turnos</button></div>`,
-rubro:()=>`<h1>¿Qué necesitás hoy?</h1><div class="st">${['',...R].map(r=>`<button onclick="rubro='${r}';go('lista')">${r||'Ver todo'}</button>`).join('')}</div>`,
-lista:()=>{const l=T.filter(t=>t.e==='libre'&&(!rubro||t.r===rubro));return `<h1>Para hoy</h1><div class="chips">${['',...R].map(r=>`<button aria-pressed="${rubro===r}" onclick="rubro='${r}';draw()">${r||'Todos'}</button>`).join('')}</div>${l.map(card).join('')||'<p>No hay turnos libres en este rubro. Probá con otro.</p>'}`},
-detalle:()=>`<h1>${esc(sel.s)}, ${esc(sel.h)}</h1><div class="c">${esc(sel.n)}<br>Zona ${esc(sel.z)}<br><b>${plata(sel.v*.7)}</b><br>Ahorrás ${plata(sel.v*.3)}</div><label>Tu nombre<input value="${esc(nombre)}" oninput="nombre=this.value;document.getElementById('wa').href=wa(sel)"></label><a id="wa" class="b p" target="_blank" rel="noopener" href="${esc(wa(sel))}" onclick="sel.e='pedido';setTimeout(()=>go('enviado'),300)">Reservar por WhatsApp</a><p>El turno queda confirmado cuando recepción te responde.</p>`,
-enviado:()=>`<h1>Falta un paso</h1><p>Enviá el mensaje en WhatsApp y esperá la confirmación de ${esc(sel.n)}.</p><div class="st"><a class="b" target="_blank" rel="noopener" href="${esc(wa(sel))}">Abrir WhatsApp de nuevo</a><button class="p" onclick="go('lista')">Volver a los turnos</button></div>`,
-publicar:()=>`<h1>Publicar un turno libre</h1><form onsubmit="publicar(event)"><label>Rubro<select name="r">${R.map(r=>`<option>${r}</option>`).join('')}</select></label><label>Servicio<input name="s" required></label><label>Negocio o profesional<input name="n" required></label><label>Zona<input name="z" required></label><label>Hora de hoy<input name="h" type="time" required></label><label>Valor habitual ($)<input name="v" type="number" min="1" required></label><label>WhatsApp de recepción (código de área sin 0, número sin 15)<input name="w" type="tel" inputmode="numeric" required></label><p role="alert">${msg}</p><button class="p">Publicar con 30% menos</button></form>`,
-panel:()=>`<h1>Mis turnos</h1>${T.map(t=>`<div class="c"><b>${esc(t.h)}</b> ${esc(t.s)}<p>Estado: ${{libre:'libre',pedido:'pedido por WhatsApp',ok:'confirmado'}[t.e]}</p>${t.e==='pedido'?`<div class="st"><button class="p" onclick="estado(${t.id},'ok')">Confirmar turno</button><button onclick="estado(${t.id},'libre')">Volver a publicar</button></div>`:''}</div>`).join('')}`};
-function estado(id,e){T.find(t=>t.id===id).e=e;draw()}
-function publicar(ev){ev.preventDefault();const f=Object.fromEntries(new FormData(ev.target)),w=tel(f.w);
-if(!w){msg='Revisá el WhatsApp: tienen que ser 10 dígitos, sin 0 ni 15.';ev.target.querySelector('[role=alert]').textContent=msg;return}
-msg='';T.push({...f,w,v:+f.v,id:Date.now(),e:'libre'});go('panel')}
-function draw(){
-$('m').innerHTML=screens[v]();
-$('nav').innerHTML=[['inicio','Inicio'],['lista','Turnos'],['publicar','Publicar'],['panel','Recepción']].map(([k,t])=>`<button aria-pressed="${v===k}" onclick="go('${k}')">${t}</button>`).join('')}
-draw();
+const tel=x=>{const d=String(x).replace(/\D/g,'').replace(/^54/,'').replace(/^9/,'').replace(/^0/,'');return d.length===10?d:''};
+const wa=(n,t)=>`https://wa.me/549${n}?text=${encodeURIComponent(t)}`;
+const ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const I={Todos:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+'Peluquería':'M8.5 8.5 20 19M8.5 15.500 20 5M6 4a3 3 0 1 0 .1 0M6 14a3 3 0 1 0 .1 0',
+'Estética':'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z',
+Masajes:'M5 19c0-8 5-13 14-14 0 9-5 14-14 14zM5 19l8-8',
+'Uñas':'M9 10V6a3 3 0 0 1 6 0v4zM8 10h8v11H8z',
+Salud:'M12 20C-3 11 6 0 12 7c6-7 15 4 0 13z',
+'Psicología':'M4 5h16v11H10l-5 4v-4H4z'};
+const S={'Peluquería':'Corte mujer,Corte hombre,Corte niños,Color completo,Retoque de raíces,Mechas,Balayage,Reflejos,Brushing,Planchita,Peinado de fiesta,Alisado,Keratina,Botox capilar,Baño de crema,Permanente,Barba,Afeitado clásico',
+'Estética':'Limpieza facial,Peeling,Dermaplaning,Radiofrecuencia,Hidratación facial,Depilación con cera,Depilación láser,Depilación definitiva,Perfilado de cejas,Laminado de cejas,Lifting de pestañas,Extensión de pestañas,Maquillaje social,Microblading,Bronceado,Criolipólisis',
+Masajes:'Masaje relajante,Masaje descontracturante,Masaje deportivo,Drenaje linfático,Piedras calientes,Reflexología,Masaje prenatal,Masaje reductor,Shiatsu',
+'Uñas':'Manicura,Semipermanente,Uñas esculpidas,Kapping,Pedicura,Belleza de pies,Retiro de esmaltado',
+Salud:'Dermatología,Odontología,Kinesiología,Nutrición,Podología,Osteopatía,Acupuntura',
+'Psicología':'Sesión individual,Sesión de pareja,Orientación vocacional'};
+const B={Palermo:[-34.579,-58.425],Belgrano:[-34.562,-58.456],'Núñez':[-34.545,-58.463],Colegiales:[-34.574,-58.449],Recoleta:[-34.588,-58.393],Caballito:[-34.619,-58.441],'Vicente López':[-34.527,-58.474],Olivos:[-34.509,-58.491],'Martínez':[-34.492,-58.507],'San Isidro':[-34.471,-58.528]};
+let cerca=[],gpsMsg='';
+function gps(){const fin=t=>{gpsMsg=t;if(v==='agenda')draw()};
+if(!navigator.geolocation)return fin('No pudimos usar el GPS. Elegí el barrio de la lista.');
+navigator.geolocation.getCurrentPosition(p=>{const {latitude:la,longitude:lo}=p.coords;
+cerca=Object.keys(B).map(z=>[z,Math.hypot((B[z][0]-la)*111,(B[z][1]-lo)*91.5)]).sort((a,b)=>a[1]-b[1]).slice(0,3).filter(x=>x[1]<=15);
+if(cerca.length&&!barrio)barrio=cerca[0][0];
+fin(cerca.length?'':'Todavía no hay barrios de Gooeco cerca tuyo.')},()=>fin('No pudimos usar el GPS. Permití la ubicación o elegí el barrio.'),{timeout:8000})}
+const km=(a,b)=>Math.hypot((B[a][0]-B[b][0])*111,(B[a][1]-B[b][1])*91.5);
+const demo='1100000000';
+const slot=(h,s,r,v,z,n,extra)=>({h,s,r,v,z,n,w:demo,free:!!v,...extra});
+let D={slots:[
+slot('13:30','Corte','Peluquería',0,'Palermo','Estudio Sofi'),
+slot('14:30','Corte y color','Peluquería',20000,'Palermo','Estudio Sofi'),
+slot('15:30','Color','Peluquería',0,'Palermo','Estudio Sofi'),
+slot('16:00','Masaje descontracturante','Masajes',28000,'Belgrano','Espacio Calma'),
+slot('16:45','Semipermanente','Uñas',15000,'Colegiales','Nails Lola'),
+slot('17:15','Limpieza facial','Estética',32000,'Núñez','Centro Paz'),
+slot('18:00','Sesión individual','Psicología',30000,'Recoleta','Consultorio Vera'),
+slot('19:00','Dermatología','Salud',40000,'Belgrano','Consultorio Ríos')],biz:null,user:null,asks:[]};
+try{D={...D,...JSON.parse(localStorage.gooeco)}}catch(e){}
+const save=()=>{try{localStorage.gooeco=JSON.stringify(D)}catch(e){}};
+let v='agenda',rubro='Todos',barrio='',lejos=false,msg='';
+const go=x=>{v=x;msg='';draw();scrollTo(0,0)};
+const opts=(a,sel)=>a.map(x=>`<option ${x===sel?'selected':''}>${x}</option>`).join('');
+const field=(n,l,val='',t='text',x='required')=>`<label>${l}<input name="${n}" type="${t}" value="${esc(val)}" ${x}></label>`;
+const img=(n,l)=>`<label>${l}<input name="${n}" type="file" accept="image/*"></label>`;
+const bg=u=>u?`style="background-image:url(${esc(u)})"`:'';
+const barrios=sel=>`<label>Barrio<select name="z">${opts(Object.keys(B),sel)}</select></label>`;
+const near=z=>!barrio||z===barrio||(lejos&&km(z,barrio)<=5);
+const row=(t,i)=>{if(!t.free)return `<div class="r"><time>${t.h}</time><div>${esc(t.s)}, reservado</div></div>`;
+const fresh=rubro!=='Todos'||t.added;
+return `<div class="r free"><time>${esc(t.h)}</time><div>${fresh?'<div class="new">¡Agregado recientemente!</div>':''}<b>Se liberó este horario</b><div>${esc(t.s)}</div><small>${esc(t.n)}, ${esc(t.z)}</small><div><s>${plata(t.v)}</s> <span class="price">${plata(t.v*.7)}</span></div></div><a class="b p" target="_blank" rel="noopener" href="${esc(wa(t.w,`Hola ${t.n}, soy ${D.user?D.user.nombre:'de Gooeco'}. Quiero el turno de hoy ${t.h} (${t.s}) por ${plata(t.v*.7)}. ¿Sigue libre?`))}">Lo quiero</a></div>`};
+const V={
+agenda(){const l=D.slots.filter(t=>(rubro==='Todos'||t.r===rubro)&&near(t.z)&&(t.free||rubro==='Todos')).sort((a,b)=>a.h.localeCompare(b.h));
+return `<div class="tabs">${Object.keys(I).map(r=>`<button aria-pressed="${r===rubro}" onclick="rubro='${r}';draw()">${ic(I[r])}${r}</button>`).join('')}</div>
+<div class="f"><button onclick="gps()" style="display:flex;gap:6px;align-items:center;margin-bottom:6px;color:var(--c)">${ic('M12 21s-7-6-7-12a7 7 0 0 1 14 0c0 6-7 12-7 12zM12 7a2 2 0 1 0 .1 0')}Usar mi ubicación</button>${cerca.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">${cerca.map(([z,d])=>`<button class="${z===barrio?'p':''}" onclick="barrio='${z}';draw()">${z}, ${d.toFixed(1).replace('.',',')} km</button>`).join('')}</div>`:''}<small role="status">${gpsMsg}</small><select aria-label="Barrio" onchange="barrio=this.value;draw()"><option value="">Todos los barrios</option>${opts(Object.keys(B),barrio)}</select><label class="ck"><input type="checkbox" ${lejos?'checked':''} onchange="lejos=this.checked;draw()">Puedo ir hasta 5 km más lejos</label></div>
+<h1>Agenda de hoy</h1>${l.map(row).join('')||'<p>No hay horarios libres con ese filtro. Probá sumar 5 km o pedí tu turno.</p>'}
+<button class="full" onclick="go('pedir')">Pedir un turno a mi medida</button>`},
+pedir(){if(!D.user)return V.perfil('Cargá tus datos para que el comercio pueda contactarte.');
+return `<h1>Pedí tu turno para hoy</h1><form onsubmit="pedir(event)"><label>Qué necesitás<select name="s">${Object.entries(S).map(([r,a])=>`<optgroup label="${r}">${opts(a.split(','))}</optgroup>`).join('')}</select></label><div class="two">${field('de','Puedo desde','','time')}${field('a','Hasta','','time')}</div>${field('max','Pago como máximo ($)','','number','required min="1"')}${barrios(barrio)}<label class="ck"><input type="checkbox" name="lejos">Puedo ir hasta 5 km más lejos</label><p class="msg" role="alert">${msg}</p><button class="p full">Publicar pedido</button></form>`},
+perfil(intro){const u=D.user||{};return `<h1>Mi perfil</h1>${intro?`<p>${intro}</p>`:''}<div class="logo" ${bg(u.foto)}>${u.foto?'':esc((u.nombre||'G')[0])}</div><form onsubmit="perfil(event)">${img('foto','Tu foto')}${field('nombre','Nombre',u.nombre)}${field('apellido','Apellido',u.apellido)}${field('cel','Celular (código de área sin 0, sin 15)',u.w,'tel')}<p class="msg" role="alert">${msg}</p><button class="p full">Guardar perfil</button></form>`},
+negocio(){const b=D.biz;
+if(!b)return `<h1>Sumá tu negocio</h1><p>Entrá con tu Gmail y publicá los horarios que se te liberan.</p><form onsubmit="alta(event)">${field('mail','Gmail','','email','required pattern=".+@gmail\\.com"')}<button class="p full">Continuar con Gmail</button></form><small>Ingreso simulado: todavía no verifica la cuenta con Google.</small>`;
+if(!b.w)return `<h1>Perfil del negocio</h1>${bizForm(b)}`;
+const mine=D.slots.filter(t=>t.mine),ok=mine.filter(t=>!t.free).length,asks=D.asks.filter(a=>near2(a,b.z));
+return `<div class="cover" ${bg(b.portada)}></div><div class="head"><div class="logo" ${bg(b.logo)}>${b.logo?'':esc(b.n[0])}</div><div><b>${esc(b.n)}</b><br><small>${esc(b.z)} · ${esc(b.mail)}</small></div></div>
+<div class="card stats"><div><b>${mine.length}</b><small>Turnos de último minuto ofrecidos</small></div><div><b>${ok}</b><small>Turnos concretados</small></div><div><b>${mine.length?Math.round(ok/mine.length*100):0}%</b><small>Disponibilidad optimizada con Gooeco</small></div></div>
+<form class="card" onsubmit="publicar(event)"><b>Liberar un horario de hoy</b><label>Servicio<select name="s">${Object.entries(S).map(([r,a])=>`<optgroup label="${r}">${opts(a.split(','))}</optgroup>`).join('')}</select></label><div class="two">${field('h','Hora','','time')}${field('v','Precio habitual ($)','','number','required min="1"')}</div><button class="p full">Publicar con 30% menos</button></form>
+${mine.map(t=>`<div class="r"><time>${esc(t.h)}</time><div>${esc(t.s)}</div>${t.free?`<button onclick="ok(${t.id})">Marcar concretado</button>`:'Concretado'}</div>`).join('')}
+<h1>Personas buscando turno</h1>${asks.map(a=>`<div class="r free"><div><b>${esc(a.quien)}</b><div>${esc(a.s)}, de ${esc(a.de)} a ${esc(a.a)}</div><small>Hasta ${plata(a.max)}, ${esc(a.z)}</small></div><a class="b p" target="_blank" rel="noopener" href="${esc(wa(a.w,`Hola ${a.quien}, soy de ${b.n}. Vi tu pedido de ${a.s} en Gooeco.`))}">Contactar</a></div>`).join('')||'<p>Todavía no hay pedidos cerca.</p>'}
+<button onclick="D.biz.w='';draw()">Editar perfil</button>`}};
+const near2=(a,z)=>a.z===z||(a.lejos&&km(a.z,z)<=5);
+const bizForm=b=>`<form onsubmit="negocio(event)">${img('logo','Logo (cuadrado)')}${img('portada','Foto de portada')}${field('n','Nombre del negocio',b.n)}${barrios(b.z)}${field('cel','Contacto: celular con WhatsApp','','tel')}<p class="msg" role="alert">${msg}</p><button class="p full">Guardar negocio</button></form>`;
+const foto=(f,max,sq)=>new Promise(res=>{if(!f||!f.size)return res('');const i=new Image;i.onload=()=>{const c=document.createElement('canvas'),m=Math.min(i.width,i.height),sw=sq?m:i.width,sh=sq?m:i.height,k=Math.min(1,max/sw);c.width=sw*k;c.height=sh*k;c.getContext('2d').drawImage(i,(i.width-sw)/2,(i.height-sh)/2,sw,sh,0,0,c.width,c.height);URL.revokeObjectURL(i.src);res(c.toDataURL('image/jpeg',.7))};i.onerror=()=>res('');i.src=URL.createObjectURL(f)});
+const read=e=>{e.preventDefault();return Object.fromEntries(new FormData(e.target))};
+const bad=t=>{msg=t;$('[role=alert]').textContent=t};
+const badTel='Revisá el celular: son 10 dígitos, sin 0 ni 15.';
+async function perfil(e){const f=read(e),w=tel(f.cel);if(!w)return bad(badTel);D.user={nombre:f.nombre,apellido:f.apellido,w,foto:await foto(f.foto,200,true)||D.user?.foto};save();draw();bad('Perfil guardado.')}
+function alta(e){const f=read(e);D.biz={mail:f.mail};save();draw()}
+async function negocio(e){const f=read(e),w=tel(f.cel);if(!w)return bad(badTel);D.biz={...D.biz,n:f.n,z:f.z,w,logo:await foto(f.logo,200,true)||D.biz.logo,portada:await foto(f.portada,700)||D.biz.portada};save();go('negocio')}
+function publicar(e){const f=read(e),b=D.biz,r=Object.keys(S).find(k=>S[k].split(',').includes(f.s));D.slots.push(slot(f.h,f.s,r,+f.v,b.z,b.n,{w:b.w,mine:true,added:true,id:Date.now()}));save();draw()}
+function ok(id){D.slots.find(t=>t.id===id).free=false;save();draw()}
+function pedir(e){const f=read(e),u=D.user;if(f.de>=f.a)return bad('La hora final tiene que ser posterior a la inicial.');D.asks.push({...f,lejos:!!f.lejos,quien:u.nombre+' '+u.apellido,w:u.w});save();e.target.reset();bad('Pedido publicado. Los comercios cercanos te pueden escribir.')}
+function draw(){$('#m').innerHTML=V[v]();
+$('#nav').innerHTML=[['agenda','Agenda','M5 5h14v15H5zM5 10h14M9 3v4M15 3v4'],['pedir','Pedir turno','M11 4a7 7 0 1 0 .1 0M16 16l5 5'],['negocio','Mi negocio','M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6'],['perfil','Perfil','M12 3a4 4 0 1 0 .1 0M4 21c1-9 15-9 16 0']].map(([k,t,d])=>`<button aria-pressed="${v===k}" onclick="go('${k}')">${ic(d)}${t}</button>`).join('')}
+draw();gps();
 </script>
 </body>
 </html>
