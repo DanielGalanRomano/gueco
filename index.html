@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GUECO: flujo de la app</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;--c:#0070f3;--s:#eef6ff;--l:#cfe3fc}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--c);font:16px/1.5 Manrope,system-ui,sans-serif}
+#app{max-width:420px;margin:auto;min-height:100vh;display:flex;flex-direction:column;border-inline:1px solid var(--l)}
+header{padding:16px 20px;font-weight:800;font-size:22px}
+main{flex:1;padding:0 20px 24px}
+h1{font-size:34px;line-height:1.1;letter-spacing:-.03em;margin:12px 0}
+nav{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--l);display:grid;grid-template-columns:repeat(4,1fr);padding:6px}
+nav button{border:0;padding:4px;font-size:13px}
+button,.b,input,select{font:600 16px Manrope,system-ui,sans-serif;min-height:48px;border-radius:14px;border:1.5px solid var(--c);color:var(--c);background:#fff;padding:0 14px;min-width:0;width:100%}
+button,.b{cursor:pointer}
+.b{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.p,[aria-pressed=true]{background:var(--c);color:#fff}
+nav [aria-pressed=true]{border-radius:10px}
+.c{background:var(--s);border-radius:16px;padding:14px;margin-bottom:10px}
+.c b{font-size:22px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}
+.chips button{width:auto;flex:none}
+label{display:grid;gap:4px;margin-bottom:12px;font-size:14px}
+.st{display:grid;gap:10px;margin-top:12px}
+</style>
+</head>
+<body>
+<div id="app"><header>GUECO</header><main id="m"></main><nav id="nav"></nav></div>
+<script>
+const R=['Peluquería','Psicología','Salud','Belleza','Otros'];
+const demo='1100000000';
+let T=[
+{id:1,r:'Peluquería',s:'Corte y color',n:'Estudio Sofi (ejemplo)',z:'Centro',h:'14:30',v:20000,w:demo,e:'libre'},
+{id:2,r:'Psicología',s:'Sesión individual',n:'Consultorio Vera (ejemplo)',z:'Centro',h:'16:00',v:30000,w:demo,e:'libre'},
+{id:3,r:'Salud',s:'Dermatología',n:'Consultorio Paz (ejemplo)',z:'Norte',h:'17:15',v:40000,w:demo,e:'libre'}];
+let v='inicio',sel=null,rubro='',nombre='',msg='';
+const $=i=>document.getElementById(i);
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const plata=x=>'$'+Math.round(x).toLocaleString('es-AR');
+const tel=x=>{const d=x.replace(/\D/g,'').replace(/^54/,'').replace(/^9/,'').replace(/^0/,'');return d.length===10?d:''};
+const wa=t=>'https://wa.me/549'+t.w+'?text='+encodeURIComponent(`Hola, soy ${nombre||'un cliente de GUECO'}. Quiero el turno de hoy ${t.h} (${t.s}) por ${plata(t.v*.7)}. ¿Sigue libre?`);
+const go=(x,id)=>{v=x;if(id)sel=T.find(t=>t.id===id);draw();scrollTo(0,0)};
+const card=t=>`<div class="c"><b>${esc(t.h)}</b> ${esc(t.s)}<div>${esc(t.n)}, ${esc(t.z)}</div><p><s>${plata(t.v)}</s> <strong>${plata(t.v*.7)}</strong></p><button onclick="go('detalle',${t.id})">Ver turno</button></div>`;
+const screens={
+inicio:()=>`<h1>Turnos libres para hoy, con 30% menos</h1><p>Elegí cómo querés usar GUECO.</p><div class="st"><button class="p" onclick="go('rubro')">Busco un turno</button><button onclick="go('publicar')">Publico turnos</button></div>`,
+rubro:()=>`<h1>¿Qué necesitás hoy?</h1><div class="st">${['',...R].map(r=>`<button onclick="rubro='${r}';go('lista')">${r||'Ver todo'}</button>`).join('')}</div>`,
+lista:()=>{const l=T.filter(t=>t.e==='libre'&&(!rubro||t.r===rubro));return `<h1>Para hoy</h1><div class="chips">${['',...R].map(r=>`<button aria-pressed="${rubro===r}" onclick="rubro='${r}';draw()">${r||'Todos'}</button>`).join('')}</div>${l.map(card).join('')||'<p>No hay turnos libres en este rubro. Probá con otro.</p>'}`},
+detalle:()=>`<h1>${esc(sel.s)}, ${esc(sel.h)}</h1><div class="c">${esc(sel.n)}<br>Zona ${esc(sel.z)}<br><b>${plata(sel.v*.7)}</b><br>Ahorrás ${plata(sel.v*.3)}</div><label>Tu nombre<input value="${esc(nombre)}" oninput="nombre=this.value;document.getElementById('wa').href=wa(sel)"></label><a id="wa" class="b p" target="_blank" rel="noopener" href="${esc(wa(sel))}" onclick="sel.e='pedido';setTimeout(()=>go('enviado'),300)">Reservar por WhatsApp</a><p>El turno queda confirmado cuando recepción te responde.</p>`,
+enviado:()=>`<h1>Falta un paso</h1><p>Enviá el mensaje en WhatsApp y esperá la confirmación de ${esc(sel.n)}.</p><div class="st"><a class="b" target="_blank" rel="noopener" href="${esc(wa(sel))}">Abrir WhatsApp de nuevo</a><button class="p" onclick="go('lista')">Volver a los turnos</button></div>`,
+publicar:()=>`<h1>Publicar un turno libre</h1><form onsubmit="publicar(event)"><label>Rubro<select name="r">${R.map(r=>`<option>${r}</option>`).join('')}</select></label><label>Servicio<input name="s" required></label><label>Negocio o profesional<input name="n" required></label><label>Zona<input name="z" required></label><label>Hora de hoy<input name="h" type="time" required></label><label>Valor habitual ($)<input name="v" type="number" min="1" required></label><label>WhatsApp de recepción (código de área sin 0, número sin 15)<input name="w" type="tel" inputmode="numeric" required></label><p role="alert">${msg}</p><button class="p">Publicar con 30% menos</button></form>`,
+panel:()=>`<h1>Mis turnos</h1>${T.map(t=>`<div class="c"><b>${esc(t.h)}</b> ${esc(t.s)}<p>Estado: ${{libre:'libre',pedido:'pedido por WhatsApp',ok:'confirmado'}[t.e]}</p>${t.e==='pedido'?`<div class="st"><button class="p" onclick="estado(${t.id},'ok')">Confirmar turno</button><button onclick="estado(${t.id},'libre')">Volver a publicar</button></div>`:''}</div>`).join('')}`};
+function estado(id,e){T.find(t=>t.id===id).e=e;draw()}
+function publicar(ev){ev.preventDefault();const f=Object.fromEntries(new FormData(ev.target)),w=tel(f.w);
+if(!w){msg='Revisá el WhatsApp: tienen que ser 10 dígitos, sin 0 ni 15.';ev.target.querySelector('[role=alert]').textContent=msg;return}
+msg='';T.push({...f,w,v:+f.v,id:Date.now(),e:'libre'});go('panel')}
+function draw(){
+$('m').innerHTML=screens[v]();
+$('nav').innerHTML=[['inicio','Inicio'],['lista','Turnos'],['publicar','Publicar'],['panel','Recepción']].map(([k,t])=>`<button aria-pressed="${v===k}" onclick="go('${k}')">${t}</button>`).join('')}
+draw();
+</script>
+</body>
+</html>
