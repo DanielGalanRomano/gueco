@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GUECO: turnos de último momento</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;--c:#0070f3;--s:#eef6ff;--l:#cfe3fc}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--c);font:16px/1.6 Manrope,system-ui,sans-serif}
+.w{max-width:1040px;margin:auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding-top:16px;padding-bottom:16px}
+.logo{font-weight:800;font-size:24px;letter-spacing:-.02em}
+h1{font-size:clamp(38px,6vw,62px);line-height:1.05;letter-spacing:-.035em;margin:0 0 20px}
+h2{font-size:30px;letter-spacing:-.02em;margin:0 0 24px}
+h3{margin:12px 0 4px}
+section{padding-top:64px;padding-bottom:64px}
+svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+button,input,select{font:600 16px Manrope,system-ui,sans-serif;min-height:48px;border-radius:12px;border:1.5px solid var(--c);padding:0 20px;color:var(--c);background:#fff;min-width:0}
+button{cursor:pointer}
+.p,[aria-pressed=true]{background:var(--c);color:#fff}
+.hero{display:flex;flex-wrap:wrap;gap:48px;align-items:center}
+.hero>div{flex:1 1 360px}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
+.agenda{border:1px solid var(--l);border-radius:24px;padding:20px;box-shadow:0 24px 60px -30px #0070f366}
+.t{display:flex;gap:16px;padding:14px;border-radius:12px;background:var(--s);margin-top:10px}
+.gap{background:#fff;border:2px dashed var(--c);align-items:center;flex-wrap:wrap}
+.g{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.band{background:var(--s)}
+dialog{width:min(520px,calc(100% - 24px));border:0;border-radius:24px;padding:28px;color:var(--c)}
+dialog::backdrop{background:#002a5caa}
+.bar{height:6px;background:var(--l);border-radius:6px;margin:12px 0 24px}
+.bar i{display:block;height:100%;background:var(--c);border-radius:6px}
+.op{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.op button{height:92px;display:grid;place-items:center;padding:8px}
+label{display:grid;gap:4px;margin-bottom:12px;font-size:14px;font-weight:600}
+.foot{display:flex;justify-content:space-between;margin-top:24px}
+.links{display:flex;gap:20px}.links a{color:var(--c);text-decoration:none;font-weight:600}
+@media(max-width:640px){.links{display:none}}
+.card{border:1px solid var(--l);border-radius:16px;padding:18px;margin:0 0 12px;background:#fff}
+blockquote{margin:12px 0}summary{font-weight:800;cursor:pointer}
+textarea{font:600 16px Manrope,system-ui,sans-serif;border:1.5px solid var(--c);border-radius:12px;padding:12px;color:var(--c)}
+.fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;box-shadow:0 8px 24px #0070f366}
+</style>
+</head>
+<body>
+<svg style="display:none">
+<symbol id="Peluquería" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.500 8 20 19M8.500 16 20 5"/></symbol>
+<symbol id="Psicología" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-12 7l-5 1 1-5a8 8 0 1 1 16-3Z"/></symbol>
+<symbol id="Salud" viewBox="0 0 24 24"><path d="M12 20S3 15 3 9a4.500 4.500 0 0 1 9-1 4.500 4.500 0 0 1 9 1c0 6-9 11-9 11Z"/></symbol>
+<symbol id="Belleza" viewBox="0 0 24 24"><path d="m12 3 2 7 7 2-7 2-2 7-2-7-7-2 7-2Z"/></symbol>
+<symbol id="Otros" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
+</svg>
+
+<nav class="w"><span class="logo">GUECO</span><span class="links"><a href="#resenas">Reseñas</a><a href="#faq">Preguntas</a><a href="#contacto">Contacto</a></span><button data-rol="pro">Soy profesional</button></nav>
+
+<section class="w hero">
+<div>
+<h1>El turno que se liberó puede ser tuyo</h1>
+<p>Peluquería, psicología, salud, belleza y más. Encontrá lugar para hoy, cerca de donde estás.</p>
+<div class="acts"><button class="p" data-rol="cli">Buscar un turno</button><button data-rol="pro">Publicar un hueco</button></div>
+</div>
+<div class="agenda" aria-label="Ejemplo de agenda con un turno libre">
+<strong>Agenda de hoy (ejemplo)</strong>
+<div class="t"><b>13:30</b>Corte, reservado</div>
+<div class="t gap"><b>14:30</b><span style="flex:1">Se liberó este horario</span><button class="p" data-rol="cli">Lo quiero</button></div>
+<div class="t"><b>15:30</b>Color, reservado</div>
+</div>
+</section>
+
+<section class="band"><div class="w"><h2>Reservar lleva tres pasos</h2><div class="g">
+<div><h3>1. Contanos qué buscás</h3><p>Elegí rubro y zona.</p></div>
+<div><h3>2. Elegí el horario</h3><p>Solo ves lo que está libre hoy.</p></div>
+<div><h3>3. Confirmá</h3><p>Escribís a recepción por WhatsApp y te confirman.</p></div>
+</div></div></section>
+
+<section class="w"><h2>Para quienes atienden con turnos</h2><div class="g">
+<div><svg><use href="#Otros"/></svg><h3>Publicás en un minuto</h3><p>A la mañana o apenas alguien cancela.</p></div>
+<div><svg><use href="#Belleza"/></svg><h3>Vos ponés el precio</h3><p>Sugerimos 30% menos para que se ocupe rápido.</p></div>
+<div><svg><use href="#Salud"/></svg><h3>Vos confirmás</h3><p>Recepción confirma el pedido o vuelve a publicar el horario.</p></div>
+</div><p><button class="p" data-rol="pro">Sumar mi negocio</button></p></section>
+
+<section class="band" id="resenas"><div class="w"><h2>Reseñas</h2><div class="g"><figure class="card"><strong>Reseña de ejemplo</strong><blockquote>[Acá va la opinión de un cliente que consiguió turno en el día.]</blockquote><figcaption>[Nombre, barrio]</figcaption></figure><figure class="card"><strong>Reseña de ejemplo</strong><blockquote>[Acá va la opinión de un profesional que llenó un horario libre.]</blockquote><figcaption>[Nombre, negocio]</figcaption></figure><figure class="card"><strong>Reseña de ejemplo</strong><blockquote>[Acá va la opinión sobre la atención por WhatsApp.]</blockquote><figcaption>[Nombre, barrio]</figcaption></figure></div></div></section>
+<section class="w" id="faq"><h2>Preguntas frecuentes</h2><details class="card"><summary>¿Cómo reservo un turno?</summary><p>Elegís el horario y le escribís a recepción por WhatsApp. Queda confirmado cuando te responden.</p></details><details class="card"><summary>¿Siempre hay 30% de descuento?</summary><p>Es el descuento sugerido para quien paga particular. Con obra social o prepaga se aplica el valor habitual.</p></details><details class="card"><summary>¿Cómo y cuándo pago?</summary><p>Directamente con el profesional o negocio, como lo acordás con recepción.</p></details><details class="card"><summary>¿Qué pasa si no puedo ir?</summary><p>Avisale a recepción apenas lo sepas, así pueden volver a ofrecer el horario.</p></details><details class="card"><summary>¿Qué rubros hay?</summary><p>Peluquería, psicología, salud, belleza y otros servicios con turno.</p></details></section>
+<section class="band" id="contacto"><div class="w" style="max-width:560px"><h2>Contacto</h2><p>Escribinos y seguimos la charla por WhatsApp.</p>
+<form id="cf"><label>Nombre<input name="nom" required></label><label>Mensaje<textarea name="msg" rows="4" required></textarea></label><button class="p">Enviar por WhatsApp</button></form></div></section>
+<footer class="w" style="padding-top:32px;padding-bottom:104px"><strong>GUECO</strong><br>Turnos de último momento.</footer>
+<a class="fab" href="https://wa.me/5491137991082?text=Hola%20GUECO%2C%20quiero%20hacer%20una%20consulta." target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.7-5A9 9 0 1 1 8 19.300Z"/><path d="M9 8c0 4 3 7 7 7l1-2-3-1-1 1c-1-.500-2-1.500-2.500-2.500l1-1-1-3Z"/></svg></a>
+<dialog id="d" aria-labelledby="tit">
+<div style="display:flex;justify-content:space-between;align-items:center"><span id="paso" role="status"></span><button id="x" aria-label="Cerrar">Cerrar</button></div>
+<div class="bar"><i id="av"></i></div>
+<form id="f"><h2 id="tit"></h2><div id="body"></div>
+<div class="foot"><button type="button" id="back">Atrás</button><button class="p" id="next">Continuar</button></div></form>
+</dialog>
+
+<script>
+const $=id=>document.getElementById(id);
+const rubros=['Peluquería','Psicología','Salud','Belleza','Otros'];
+let n=0,d={};
+const campo=(k,t,type='text')=>`<label>${t}<input name="${k}" type="${type}" required ${type==='number'?'min="1"':''}></label>`;
+const sel=(k,t,o)=>`<label>${t}<select name="${k}">${o.map(x=>`<option>${x}</option>`).join('')}</select></label>`;
+function draw(){
+const pro=d.rol==='pro';
+$('paso').textContent='Paso '+(n+1)+' de 4';$('av').style.width=(n+1)*25+'%';
+$('back').style.visibility=n?'visible':'hidden';
+$('next').textContent=n===3?'Terminar':'Continuar';
+const titulos=['¿Cómo vas a usar GUECO?','Elegí el rubro',pro?'Tu negocio':'¿Dónde y cómo?',pro?'Tu primer hueco':'Tus datos'];
+$('tit').textContent=titulos[n];
+const b=$('body');
+if(n<2){
+const ops=n?rubros:[['cli','Quiero un turno'],['pro','Ofrezco turnos']];
+b.className='op';b.innerHTML='';
+ops.forEach(o=>{const [v,t]=n?[o,o]:o,k=n?'rubro':'rol',e=document.createElement('button');
+e.type='button';e.innerHTML=(n?`<svg><use href="#${v}"/></svg>`:'')+t;e.setAttribute('aria-pressed',d[k]===v);
+e.onclick=()=>{d[k]=v;draw()};b.append(e)});
+}else{
+b.className='';
+const cob=['Salud','Psicología'].includes(d.rubro);
+if(n===2)b.innerHTML=(pro?campo('negocio','Nombre del negocio o profesional'):'')+campo('zona','Barrio o zona')+(cob?sel('pago',pro?'Qué aceptás':'Cómo pagás',pro?['Particular','Particular y obra social']:['Particular','Obra social o prepaga']):'');
+else b.innerHTML=pro?campo('servicio','Servicio')+campo('hora','Hora de hoy','time')+campo('valor','Valor habitual ($)','number'):campo('nombre','Nombre y apellido')+campo('cel','Celular','tel');
+for(const i of b.querySelectorAll('[name]'))if(d[i.name])i.value=d[i.name];
+}
+$('next').disabled=(n===0&&!d.rol)||(n===1&&!d.rubro);
+}
+const guardar=()=>Object.assign(d,Object.fromEntries(new FormData($('f'))));
+function fin(){
+const pro=d.rol==='pro';
+$('paso').textContent='Listo';$('tit').textContent=pro?'Así se vería tu aviso':'Ya sabemos qué buscás';
+const p=document.createElement('p');
+p.textContent=pro?`${d.servicio}, hoy ${d.hora}, en ${d.negocio} (${d.zona}). Precio sugerido: $${Math.round(d.valor*.7).toLocaleString('es-AR')}.`:`${d.nombre}, buscaríamos turnos de ${d.rubro} en ${d.zona}.`;
+const q=document.createElement('p');q.textContent='Es una demostración: todavía no se guarda ni se envía nada.';
+$('body').className='';$('body').replaceChildren(p,q);
+$('back').style.visibility='hidden';$('next').textContent='Cerrar';n=4;
+}
+$('f').onsubmit=e=>{e.preventDefault();if(n===4)return $('d').close();guardar();if(n===3)return fin();n++;draw()};
+$('back').onclick=()=>{guardar();n--;draw()};
+$('x').onclick=()=>$('d').close();
+document.querySelectorAll('[data-rol]').forEach(b=>b.onclick=()=>{d={rol:b.dataset.rol};n=1;draw();$('d').showModal()});
+$('cf').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
+window.open('https://wa.me/5491137991082?text='+encodeURIComponent('Hola GUECO, soy '+f.get('nom')+'. '+f.get('msg')),'_blank','noopener')};
+</script>
+</body>
+</html>
