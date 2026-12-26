@@ -80,8 +80,19 @@ return `<div class="tabs">${[{id:'',nombre:'Todos'},...R].map(r=>`<button aria-p
 <button class="full" onclick="go('pedir')">Pedir un turno a mi medida</button>`},
 async pedir(){if(!user)return login('Pedí tu turno');if(!perf)return V.perfil('Cargá tus datos para que el comercio pueda contactarte.');
 return `<h1>Pedí tu turno para hoy</h1><form onsubmit="enviar(event,pedir)"><label>Qué necesitás<select name="s">${servicios()}</select></label><div class="two">${field('de','Puedo desde','','time')}${field('a','Hasta','','time')}</div>${field('max','Pago como máximo ($)','','number','required min="1"')}${barrios(barrio)}<label class="ck"><input type="checkbox" name="lejos">Puedo ir hasta 5 km más lejos</label>${alerta()}<button class="p full">Publicar pedido</button></form>`},
-async perfil(intro){if(!user)return login('Mi perfil');const u=perf||{};
+async perfil(intro){if(!user)return login('Mi perfil');const g=user.user_metadata||{},[primero='',...resto]=(g.full_name||g.name||'').split(' ');
+const u=perf||{nombre:g.given_name||primero,apellido:g.family_name||resto.join(' '),foto_url:g.avatar_url};
 return `<h1>Mi perfil</h1>${typeof intro==='string'?`<p>${intro}</p>`:''}<div class="logo" ${bg(u.foto_url)}></div><form onsubmit="enviar(event,guardarPerfil)">${img('foto','Tu foto')}${field('nombre','Nombre',u.nombre)}${field('apellido','Apellido',u.apellido)}${field('cel','Celular (código de área sin 0, sin 15)',u.celular,'tel')}${alerta()}<button class="p full">Guardar perfil</button></form><button class="full" onclick="salir()">Cerrar sesión</button>`},
+async stats(){if(!user)return login('Mis estadísticas');
+const caja=(n,t)=>`<div><b>${n}</b><small>${t}</small></div>`,suma=(a,fn)=>a.reduce((t,x)=>t+(fn(x)||0),0);
+const [cons,peds]=await Promise.all([q(db.from('contactos').select('turno_id').eq('persona_id',user.id)),q(db.from('pedidos').select('*').eq('persona_id',user.id))]);
+const ids=[...new Set(cons.map(c=>c.turno_id))].slice(-100),vistos=ids.length?await q(db.from('turnos').select('*').in('id',ids)):[];
+let h=`<h1>Mis estadísticas</h1><h1>Como paciente</h1><div class="card stats">${caja(vistos.length,'Turnos que consultaste')}${caja(peds.length,'Pedidos publicados')}${caja(plata(suma(vistos,t=>t.precio_habitual-t.precio_final)),'Descuento en los turnos consultados')}</div>`;
+if(!biz)return h;
+const desde=new Date(Date.now()-30*864e5).toISOString();
+const [e,ts]=await Promise.all([q(db.rpc('estadisticas_comercio',{p_comercio:biz.id})),q(db.from('turnos').select('*').eq('comercio_id',biz.id).gte('inicio',desde).order('inicio',{ascending:false}).limit(100))]);
+const c=ts.length?await q(db.from('contactos').select('turno_id').in('turno_id',ts.map(t=>t.id))):[],hechos=ts.filter(t=>t.estado==='concretado'),x=e[0];
+return h+`<h1>Mi consultorio o negocio</h1><div class="card stats">${caja(x.ofrecidos,'Turnos de último minuto ofrecidos')}${caja(x.concretados,'Turnos concretados')}${caja(x.disponibilidad_optimizada+'%','Disponibilidad optimizada')}</div><small>Últimos 30 días (hasta 100 turnos)</small><div class="card stats">${caja(c.length,'Consultas recibidas')}${caja(ts.filter(t=>t.estado==='libre'&&new Date(t.inicio)>new Date()).length,'Turnos libres por venir')}${caja(plata(suma(hechos,t=>+t.precio_final)),'Ingresos por turnos concretados')}</div>`},
 async negocio(){if(!user)return login('Sumá tu negocio');
 if(!biz||editar){const b=biz||{};return `<h1>Perfil del negocio</h1><form onsubmit="enviar(event,guardarNegocio)">${img('logo','Logo (cuadrado)')}${img('portada','Foto de portada')}${field('n','Nombre del negocio',b.nombre)}${barrios(b.barrio_id)}${field('cel','Contacto: celular con WhatsApp',b.whatsapp,'tel')}${alerta()}<button class="p full">Guardar negocio</button></form>`}
 const [e,mine,asks]=await Promise.all([q(db.rpc('estadisticas_comercio',{p_comercio:biz.id})),q(db.from('turnos').select('*').eq('comercio_id',biz.id).gte('inicio',hoy()+'T00:00:00-03:00').order('inicio')),q(db.rpc('pedidos_cercanos'))]);
@@ -92,7 +103,7 @@ return `<div class="cover" ${bg(biz.portada_url)}></div><div class="head"><div c
 ${mine.map(t=>`<div class="r"><time>${hora(t.inicio)}</time><div>${esc(S.find(x=>x.id===t.servicio_id)?.nombre)}</div>${t.estado==='libre'?`<button onclick="concretar('${t.id}')">Marcar concretado</button>`:t.estado}</div>`).join('')}
 <h1>Personas buscando turno</h1>${biz.verificado?asks.map(a=>`<div class="r free"><div><b>${esc(a.nombre+' '+a.apellido)}</b><div>${esc(a.servicio)}, de ${a.desde.slice(0,5)} a ${a.hasta.slice(0,5)}</div><small>Hasta ${plata(a.precio_max)}, ${esc(a.barrio)}</small></div><a class="b p" target="_blank" rel="noopener" href="${esc(wa(a.celular,`Hola ${a.nombre}, soy de ${biz.nombre}. Vi tu pedido en Gooeco.`))}">Contactar</a></div>`).join('')||'<p>Todavía no hay pedidos cerca.</p>':'<p>Vas a ver los pedidos cuando verifiquemos tu negocio.</p>'}
 <button class="full" onclick="editar=true;draw()">Editar perfil</button>`}};
-const NAV=[['agenda','Agenda','M5 5h14v15H5zM5 10h14M9 3v4M15 3v4'],['pedir','Pedir turno','M11 4a7 7 0 1 0 .1 0M16 16l5 5'],['negocio','Mi negocio','M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6'],['perfil','Perfil','M12 3a4 4 0 1 0 .1 0M4 21c1-9 15-9 16 0']];
+const NAV=[['agenda','Agenda','M5 5h14v15H5zM5 10h14M9 3v4M15 3v4'],['pedir','Pedir turno','M11 4a7 7 0 1 0 .1 0M16 16l5 5'],['negocio','Mi negocio','M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6'],['stats','Estadísticas','M5 20V11M12 20V4M19 20v-6'],['perfil','Perfil','M12 3a4 4 0 1 0 .1 0M4 21c1-9 15-9 16 0']];
 async function draw(){const n=++turno;
 $('#nav').innerHTML=NAV.map(([k,t,d])=>`<button aria-pressed="${v===k}" onclick="go('${k}')">${ic(d)}${t}</button>`).join('');
 try{const h=await V[v]();if(n===turno)$('#m').innerHTML=h}catch(e){if(n===turno){$('#m').innerHTML='';fail(e)}}}
@@ -106,7 +117,7 @@ const badTel='Revisá el celular: son 10 dígitos, sin 0 ni 15.';
 const subir=async(f,max,sq)=>{if(!f||!f.size)return null;const i=await createImageBitmap(f),m=Math.min(i.width,i.height),sw=sq?m:i.width,sh=sq?m:i.height,k=Math.min(1,max/sw),c=document.createElement('canvas');c.width=sw*k;c.height=sh*k;c.getContext('2d').drawImage(i,(i.width-sw)/2,(i.height-sh)/2,sw,sh,0,0,c.width,c.height);
 const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.8)),path=`${user.id}/${crypto.randomUUID()}.jpg`,s=db.storage.from('imagenes');await q(s.upload(path,blob,{contentType:'image/jpeg'}));return s.getPublicUrl(path).data.publicUrl};
 async function guardarPerfil(f){const celular=tel(f.cel);if(!celular)return aviso(badTel);const foto=await subir(f.foto,300,true);
-perf=await q(db.from('perfiles').upsert({id:user.id,nombre:f.nombre,apellido:f.apellido,celular,foto_url:foto||perf?.foto_url}).select().single());msg='Perfil guardado.';await draw();msg=''}
+perf=await q(db.from('perfiles').upsert({id:user.id,nombre:f.nombre,apellido:f.apellido,celular,foto_url:foto||perf?.foto_url||user.user_metadata?.avatar_url}).select().single());msg='Perfil guardado.';await draw();msg=''}
 async function guardarNegocio(f){const whatsapp=tel(f.cel);if(!whatsapp)return aviso(badTel);
 const d={nombre:f.n,barrio_id:+f.z,whatsapp},l=await subir(f.logo,300,true),p=await subir(f.portada,900);if(l)d.logo_url=l;if(p)d.portada_url=p;
 const t=db.from('comercios');biz=await q((biz?t.update(d).eq('id',biz.id):t.insert(d)).select().single());go('negocio')}
