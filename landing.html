@@ -24,9 +24,20 @@ h2{font-size:23px;letter-spacing:-.02em;margin:48px 0 14px}
 .t{overflow-x:auto}
 table{border-collapse:collapse;min-width:720px;width:100%;font-size:13px}
 th,td{border-bottom:1px solid var(--l);padding:10px;text-align:left;vertical-align:top}
-td:last-child,th:last-child{background:var(--c);color:#fff;font-weight:600}
+td:last-child,th:last-child{background:#f5f5f5;font-weight:600}
+th:last-child{color:var(--c)}
+td:last-child{padding-left:32px;position:relative}
+td:last-child::before{content:"";position:absolute;left:12px;top:13px;width:6px;height:11px;border:solid #15a34a;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.ic{fill:none;stroke:var(--c);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block;margin-bottom:8px}
+h2 .ic{display:inline;vertical-align:-5px;margin:0 8px 0 0}
 small{color:var(--m)}
-details{border-bottom:1px solid var(--l);padding:12px 0}summary{cursor:pointer;font-weight:800}
+details{border:1px solid var(--l);border-radius:16px;padding:0 18px;margin-bottom:10px}
+details[open]{border-color:var(--c)}
+summary{cursor:pointer;font-weight:800;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 0}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:9px;height:9px;border:solid var(--c);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 0}
+details[open] summary::after{transform:rotate(225deg);margin-top:4px}
+details p{margin:0 0 15px}
 footer{padding-top:40px;padding-bottom:100px}
 .wa{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;background:#25d366;display:grid;place-items:center}
 </style>
@@ -39,37 +50,37 @@ footer{padding-top:40px;padding-bottom:100px}
 <div><div class="o">13:30, corte reservado</div><div class="slot"><b>14:30, se liberó este horario</b><br>Corte y color<br><s>$20.000</s> <strong>$14.000</strong></div><div class="o">15:30, color reservado</div><small>Ejemplo ilustrativo.</small></div>
 </section>
 
-<h2>La ventaja del turno de último momento</h2>
+<h2><svg class="ic" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .1 0M12 7v5l3 2"/></svg>La ventaja del turno de último momento</h2>
 <p>Una cancelación deja una hora sin facturar. Gooeco la muestra en la agenda del día para que alguien de la zona la tome.</p>
 <div class="g">
-<div><b>Para el comercio</b><p>Publicás el horario libre en un momento y medís cuántos concretaste.</p></div>
-<div><b>Para vos</b><p>Pagás 30% menos y conseguís turno el mismo día.</p></div>
-<div><b>También al revés</b><p>Pedís lo que necesitás, a qué hora y cuánto querés pagar, y un comercio cercano te contacta.</p></div>
-<div><b>Cerca tuyo</b><p>Filtrás por barrio o sumás hasta 5 km si no te molesta ir más lejos.</p></div>
+<div><svg class="ic" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6"/></svg><b>Para el comercio</b><p>Publicás el horario libre en un momento y medís cuántos concretaste.</p></div>
+<div><svg class="ic" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8zM7.5 8.5h.01"/></svg><b>Para vos</b><p>Pagás 30% menos y conseguís turno el mismo día.</p></div>
+<div><svg class="ic" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg><b>También al revés</b><p>Pedís lo que necesitás, a qué hora y cuánto querés pagar, y un comercio cercano te contacta.</p></div>
+<div><svg class="ic" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6-7-12a7 7 0 0 1 14 0c0 6-7 12-7 12zM12 7a2 2 0 1 0 .1 0"/></svg><b>Cerca tuyo</b><p>Filtrás por barrio o sumás hasta 5 km si no te molesta ir más lejos.</p></div>
 </div>
 
-<h2>Cómo nos comparamos</h2>
+<h2><svg class="ic" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M5 7h14M5 7l-3 7h6zM19 7l-3 7h6zM8 20h8"/></svg>Cómo nos comparamos</h2>
 <div class="t"><table>
 <tr><th></th><th>Competencia 1</th><th>Competencia 2</th><th>Competencia 3</th><th>Gooeco</th></tr>
 <tr><th>Precio de los planes pagos</th><td>Desde $14.900 por mes</td><td>Desde $12.000 por mes</td><td>De $25.000 a $55.000 por mes, con facturación anual</td><td>Todo gratis por 6 meses, ilimitado</td></tr>
 <tr><th>Plan gratis</th><td>Hasta 100 turnos por mes, ampliable con condiciones</td><td>Hasta 100 reservas por mes y 3 agendas</td><td>Perfil en directorio, sin calendario de reservas</td><td>6 meses sin límites</td></tr>
 <tr><th>Rubros</th><td>Salud</td><td>Negocios de servicios</td><td>Salud</td><td>Peluquería, estética, masajes, uñas, salud y psicología</td></tr>
-<tr><th>Reserva con anticipación</th><td>Sí</td><td>Sí</td><td>Sí, en planes pagos</td><td>No, es para hoy</td></tr>
-<tr><th>Recordatorios automáticos</th><td>Sí, por WhatsApp en planes o packs pagos</td><td>Sí, por WhatsApp en planes pagos</td><td>Sí, en planes pagos</td><td>No, contacto directo por WhatsApp</td></tr>
-<tr><th>Cobro online</th><td>Sí, con cargo según el plan</td><td>Sí, con comisión según el plan</td><td>Sí, con comisión</td><td>No, pagás al comercio</td></tr>
+<tr><th>Reserva con anticipación</th><td>Sí</td><td>Sí</td><td>Sí, en planes pagos</td><td>Sin reserva anticipada: es para hoy</td></tr>
+<tr><th>Recordatorios automáticos</th><td>Sí, por WhatsApp en planes o packs pagos</td><td>Sí, por WhatsApp en planes pagos</td><td>Sí, en planes pagos</td><td>Sin recordatorios: coordinás directo por WhatsApp</td></tr>
+<tr><th>Cobro online</th><td>Sí, con cargo según el plan</td><td>Sí, con comisión según el plan</td><td>Sí, con comisión</td><td>Sin cobro online: pagás al comercio</td></tr>
 <tr><th>Turnos de último momento con descuento</th><td>No lo publica</td><td>No lo publica</td><td>No lo publica</td><td>Sí, 30% menos</td></tr>
 <tr><th>Pedido con tu horario y presupuesto</th><td>No lo publica</td><td>No lo publica</td><td>No lo publica</td><td>Sí</td></tr>
 </table></div>
 <small>Precios en pesos argentinos según información pública relevada entre agosto y noviembre de 2026. Pueden cambiar.</small>
 
-<h2>Preguntas frecuentes</h2>
+<h2><svg class="ic" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>Preguntas frecuentes</h2>
 <details><summary>¿Cuánto cuesta para un comercio?</summary><p>Nada durante los primeros 6 meses, con turnos ilimitados. Antes de que termine ese período te avisamos las condiciones para seguir.</p></details>
 <details><summary>¿Cómo sumo mi negocio?</summary><p>Entrás a la app, tocás Mi negocio, ingresás con Gmail y cargás nombre, barrio, fotos y tu WhatsApp.</p></details>
 <details><summary>¿Cómo reservo?</summary><p>Tocás “Lo quiero” y se abre WhatsApp con el mensaje armado. El turno queda confirmado cuando el comercio te responde.</p></details>
 <details><summary>¿Cómo se paga el turno?</summary><p>Directamente al comercio. Gooeco no cobra ni procesa pagos.</p></details>
 <details><summary>¿Quién ve mi celular?</summary><p>Si publicás un pedido, los comercios verificados cercanos ven tu nombre y celular para contactarte.</p></details>
 <details><summary>¿Tengo que descargar algo?</summary><p>No. Gooeco funciona desde el navegador del celular.</p></details>
-<footer><small>Gooeco. Aprovechá el día, aprovechá el precio.</small></footer>
+<footer><img src="logo.png" alt="Gooeco" height="30"><br><small>Gooeco. Aprovechá el día, aprovechá el precio.</small></footer>
 </main>
 <a class="wa" href="https://wa.me/5491137991082?text=Hola%2C%20quiero%20saber%20m%C3%A1s%20sobre%20Gooeco" target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp">
 <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M3 21l1.7-5A9 9 0 1 1 8 19.3z"/><path d="M9 8c-1 3 4 8 7 7l.5-2-2.500-1-1 1c-1.500-.5-2.500-1.500-3-3l1-1-1-2.500z"/></svg></a>
