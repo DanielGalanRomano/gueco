@@ -22,7 +22,8 @@ nav{position:fixed;bottom:0;left:0;right:0;max-width:420px;margin:auto;display:f
 button,.b,input,select{font:600 12px Manrope,system-ui,sans-serif;min-height:32px;border-radius:8px;border:1px solid var(--l);background:var(--bg);color:var(--t);padding:4px 10px}
 button,.b{cursor:pointer}.b{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .p{background:var(--c);border-color:var(--c);color:var(--on)}
-input,select{width:100%;min-width:0;font-weight:400}
+input,select,textarea{width:100%;min-width:0;font-weight:400}
+textarea{font:400 12px Manrope,system-ui,sans-serif;border-radius:8px;border:1px solid var(--l);padding:8px 10px;resize:vertical}
 label{display:grid;gap:2px;margin-bottom:8px;font-size:11px;color:var(--m)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .f{margin:8px 0}.ck{display:flex;gap:6px;align-items:center;margin-top:6px}.ck input{width:auto;min-height:0}
@@ -79,7 +80,7 @@ return `<div class="tabs">${[{id:'',nombre:'Todos'},...R].map(r=>`<button aria-p
 `<div class="r free"><time>${t.hora}</time><div>${rubro||Date.now()-new Date(t.creado_en)<36e5?'<div class="new">¡Agregado recientemente!</div>':''}<b>Se liberó este horario</b><div>${esc(t.servicio)}</div><small>${esc(t.comercio)}, ${esc(t.barrio)}</small><div><s>${plata(t.precio_habitual)}</s> <span class="price">${plata(t.precio_final)}</span></div></div><a class="b p" target="_blank" rel="noopener" href="${esc(wa(t.whatsapp,`Hola ${t.comercio}, soy ${perf?perf.nombre:'de Gooeco'}. Quiero el turno de hoy ${t.hora} (${t.servicio}) por ${plata(t.precio_final)}. ¿Sigue libre?`))}" onclick="contacto('${t.turno_id}')">Lo quiero</a></div>`).join('')||'<p>Todavía no hay horarios libres con ese filtro.</p>'}
 <button class="full" onclick="go('pedir')">Pedir un turno a mi medida</button>`},
 async pedir(){if(!user)return login('Pedí tu turno');if(!perf)return V.perfil('Cargá tus datos para que el comercio pueda contactarte.');
-return `<h1>Pedí tu turno para hoy</h1><form onsubmit="enviar(event,pedir)"><label>Qué necesitás<select name="s">${servicios()}</select></label><div class="two">${field('de','Puedo desde','','time')}${field('a','Hasta','','time')}</div>${field('max','Pago como máximo ($)','','number','required min="1"')}${barrios(barrio)}<label class="ck"><input type="checkbox" name="lejos">Puedo ir hasta 5 km más lejos</label>${alerta()}<button class="p full">Publicar pedido</button></form>`},
+return `<h1>Pedí tu turno para hoy</h1><form onsubmit="enviar(event,pedir)"><label>Necesito esto:<textarea name="detalle" rows="3" maxlength="500" placeholder="Escribí lo que necesitás"></textarea></label><label>Servicio<select name="s">${servicios()}</select></label><div class="two">${field('de','Puedo desde','','time')}${field('a','Hasta','','time')}</div>${field('max','Pago como máximo ($)','','number','required min="1"')}${barrios(barrio)}<label class="ck"><input type="checkbox" name="lejos">Puedo ir hasta 5 km más lejos</label>${alerta()}<button class="p full">Publicar pedido</button></form>`},
 async perfil(intro){if(!user)return login('Mi perfil');const g=user.user_metadata||{},[primero='',...resto]=(g.full_name||g.name||'').split(' ');
 const u=perf||{nombre:g.given_name||primero,apellido:g.family_name||resto.join(' '),foto_url:g.avatar_url};
 return `<h1>Mi perfil</h1>${typeof intro==='string'?`<p>${intro}</p>`:''}<div class="logo" ${bg(u.foto_url)}></div><form onsubmit="enviar(event,guardarPerfil)">${img('foto','Tu foto')}${field('nombre','Nombre',u.nombre)}${field('apellido','Apellido',u.apellido)}${field('cel','Celular (código de área sin 0, sin 15)',u.celular,'tel')}${alerta()}<button class="p full">Guardar perfil</button></form><button class="full" onclick="salir()">Cerrar sesión</button>`},
@@ -125,7 +126,7 @@ async function publicar(f){const inicio=`${hoy()}T${f.h}:00-03:00`;if(f.v&&new D
 await q(db.from('turnos').insert({comercio_id:biz.id,servicio_id:+f.s,inicio,precio_habitual:f.v?+f.v:null,estado:f.v?'libre':'ocupado'}));draw()}
 async function concretar(id){try{await q(db.from('turnos').update({estado:'concretado'}).eq('id',id));draw()}catch(e){fail(e)}}
 async function pedir(f,form){if(f.de>=f.a)return aviso('La hora final tiene que ser posterior a la inicial.');
-await q(db.from('pedidos').insert({servicio_id:+f.s,barrio_id:+f.z,acepta_5km:!!f.lejos,desde:f.de,hasta:f.a,precio_max:+f.max}));form.reset();aviso('Pedido publicado.')}
+await q(db.from('pedidos').insert({servicio_id:+f.s,barrio_id:+f.z,acepta_5km:!!f.lejos,desde:f.de,hasta:f.a,precio_max:+f.max,detalle:f.detalle.trim()||null}));form.reset();aviso('Pedido publicado.')}
 function gps(){const fin=t=>{gpsMsg=t;if(v==='agenda')draw()},no='No pudimos usar el GPS. Elegí el barrio de la lista.';
 if(!navigator.geolocation)return fin(no);
 navigator.geolocation.getCurrentPosition(async p=>{try{cerca=await q(db.rpc('barrios_cercanos',{p_lat:p.coords.latitude,p_lng:p.coords.longitude}));if(cerca.length&&!barrio)barrio=cerca[0].id;fin(cerca.length?'':'No hay barrios de Gooeco cerca tuyo.')}catch(e){fin(no)}},()=>fin(no),{timeout:8000})}
