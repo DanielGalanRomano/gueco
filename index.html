@@ -42,7 +42,9 @@ s{color:var(--m);font-size:11px}.price{font-size:16px;font-weight:800}
 <body>
 <div id="app"><header><b>Gooeco</b><div>Aprovechá el día, aprovechá el precio.</div></header><main id="m"></main></div>
 <nav id="nav"></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
+const db=window.supabase&&supabase.createClient('https://ihnahjzoccufuzmoybif.supabase.co','sb_publishable_L7gmHZ-2VnVUaJ33p8ENRw_DhJCV5F_');
 const $=s=>document.querySelector(s);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const plata=x=>'$'+Math.round(x).toLocaleString('es-AR');
@@ -50,85 +52,78 @@ const tel=x=>{const d=String(x).replace(/\D/g,'').replace(/^54/,'').replace(/^9/
 const wa=(n,t)=>`https://wa.me/549${n}?text=${encodeURIComponent(t)}`;
 const ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const I={Todos:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
-'Peluquería':'M8.5 8.5 20 19M8.5 15.500 20 5M6 4a3 3 0 1 0 .1 0M6 14a3 3 0 1 0 .1 0',
-'Estética':'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z',
-Masajes:'M5 19c0-8 5-13 14-14 0 9-5 14-14 14zM5 19l8-8',
-'Uñas':'M9 10V6a3 3 0 0 1 6 0v4zM8 10h8v11H8z',
-Salud:'M12 20C-3 11 6 0 12 7c6-7 15 4 0 13z',
-'Psicología':'M4 5h16v11H10l-5 4v-4H4z'};
-const S={'Peluquería':'Corte mujer,Corte hombre,Corte niños,Color completo,Retoque de raíces,Mechas,Balayage,Reflejos,Brushing,Planchita,Peinado de fiesta,Alisado,Keratina,Botox capilar,Baño de crema,Permanente,Barba,Afeitado clásico',
-'Estética':'Limpieza facial,Peeling,Dermaplaning,Radiofrecuencia,Hidratación facial,Depilación con cera,Depilación láser,Depilación definitiva,Perfilado de cejas,Laminado de cejas,Lifting de pestañas,Extensión de pestañas,Maquillaje social,Microblading,Bronceado,Criolipólisis',
-Masajes:'Masaje relajante,Masaje descontracturante,Masaje deportivo,Drenaje linfático,Piedras calientes,Reflexología,Masaje prenatal,Masaje reductor,Shiatsu',
-'Uñas':'Manicura,Semipermanente,Uñas esculpidas,Kapping,Pedicura,Belleza de pies,Retiro de esmaltado',
-Salud:'Dermatología,Odontología,Kinesiología,Nutrición,Podología,Osteopatía,Acupuntura',
-'Psicología':'Sesión individual,Sesión de pareja,Orientación vocacional'};
-const B={Palermo:[-34.579,-58.425],Belgrano:[-34.562,-58.456],'Núñez':[-34.545,-58.463],Colegiales:[-34.574,-58.449],Recoleta:[-34.588,-58.393],Caballito:[-34.619,-58.441],'Vicente López':[-34.527,-58.474],Olivos:[-34.509,-58.491],'Martínez':[-34.492,-58.507],'San Isidro':[-34.471,-58.528]};
-let cerca=[],gpsMsg='';
-function gps(){const fin=t=>{gpsMsg=t;if(v==='agenda')draw()};
-if(!navigator.geolocation)return fin('No pudimos usar el GPS. Elegí el barrio de la lista.');
-navigator.geolocation.getCurrentPosition(p=>{const {latitude:la,longitude:lo}=p.coords;
-cerca=Object.keys(B).map(z=>[z,Math.hypot((B[z][0]-la)*111,(B[z][1]-lo)*91.5)]).sort((a,b)=>a[1]-b[1]).slice(0,3).filter(x=>x[1]<=15);
-if(cerca.length&&!barrio)barrio=cerca[0][0];
-fin(cerca.length?'':'Todavía no hay barrios de Gooeco cerca tuyo.')},()=>fin('No pudimos usar el GPS. Permití la ubicación o elegí el barrio.'),{timeout:8000})}
-const km=(a,b)=>Math.hypot((B[a][0]-B[b][0])*111,(B[a][1]-B[b][1])*91.5);
-const demo='1100000000';
-const slot=(h,s,r,v,z,n,extra)=>({h,s,r,v,z,n,w:demo,free:!!v,...extra});
-let D={slots:[
-slot('13:30','Corte','Peluquería',0,'Palermo','Estudio Sofi'),
-slot('14:30','Corte y color','Peluquería',20000,'Palermo','Estudio Sofi'),
-slot('15:30','Color','Peluquería',0,'Palermo','Estudio Sofi'),
-slot('16:00','Masaje descontracturante','Masajes',28000,'Belgrano','Espacio Calma'),
-slot('16:45','Semipermanente','Uñas',15000,'Colegiales','Nails Lola'),
-slot('17:15','Limpieza facial','Estética',32000,'Núñez','Centro Paz'),
-slot('18:00','Sesión individual','Psicología',30000,'Recoleta','Consultorio Vera'),
-slot('19:00','Dermatología','Salud',40000,'Belgrano','Consultorio Ríos')],biz:null,user:null,asks:[]};
-try{D={...D,...JSON.parse(localStorage.gooeco)}}catch(e){}
-const save=()=>{try{localStorage.gooeco=JSON.stringify(D)}catch(e){}};
-let v='agenda',rubro='Todos',barrio='',lejos=false,msg='';
-const go=x=>{v=x;msg='';draw();scrollTo(0,0)};
-const opts=(a,sel)=>a.map(x=>`<option ${x===sel?'selected':''}>${x}</option>`).join('');
+'Peluquería':'M8.5 8.5 20 19M8.5 15.5 20 5M6 4a3 3 0 1 0 .1 0M6 14a3 3 0 1 0 .1 0',
+'Estética':'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z',Masajes:'M5 19c0-8 5-13 14-14 0 9-5 14-14 14zM5 19l8-8',
+'Uñas':'M9 10V6a3 3 0 0 1 6 0v4zM8 10h8v11H8z',Salud:'M12 20C-3 11 6 0 12 7c6-7 15 4 0 13z','Psicología':'M4 5h16v11H10l-5 4v-4H4z'};
+const hoy=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Argentina/Buenos_Aires'});
+const hora=d=>new Date(d).toLocaleTimeString('es-AR',{timeZone:'America/Argentina/Buenos_Aires',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+let B=[],R=[],S=[],user=null,perf=null,biz=null,v='agenda',rubro='',barrio='',lejos=false,cerca=[],gpsMsg='',msg='',turno=0,editar=false;
+const q=async p=>{const {data,error}=await p;if(error)throw error;return data};
+const fail=e=>{console.error(e);const t=e.code==='23505'?'Ese horario ya está cargado.':'No se pudo completar. Revisá la conexión y probá de nuevo.',a=$('[role=alert]');if(a)a.textContent=t;else $('#m').innerHTML=`<p class="msg">${t}</p>`};
+const opts=(a,sel)=>a.map(x=>`<option value="${x.id}" ${x.id==sel?'selected':''}>${esc(x.nombre)}</option>`).join('');
+const servicios=()=>R.map(r=>`<optgroup label="${esc(r.nombre)}">${opts(S.filter(s=>s.rubro_id===r.id))}</optgroup>`).join('');
 const field=(n,l,val='',t='text',x='required')=>`<label>${l}<input name="${n}" type="${t}" value="${esc(val)}" ${x}></label>`;
 const img=(n,l)=>`<label>${l}<input name="${n}" type="file" accept="image/*"></label>`;
-const bg=u=>u?`style="background-image:url(${esc(u)})"`:'';
-const barrios=sel=>`<label>Barrio<select name="z">${opts(Object.keys(B),sel)}</select></label>`;
-const near=z=>!barrio||z===barrio||(lejos&&km(z,barrio)<=5);
-const row=(t,i)=>{if(!t.free)return `<div class="r"><time>${t.h}</time><div>${esc(t.s)}, reservado</div></div>`;
-const fresh=rubro!=='Todos'||t.added;
-return `<div class="r free"><time>${esc(t.h)}</time><div>${fresh?'<div class="new">¡Agregado recientemente!</div>':''}<b>Se liberó este horario</b><div>${esc(t.s)}</div><small>${esc(t.n)}, ${esc(t.z)}</small><div><s>${plata(t.v)}</s> <span class="price">${plata(t.v*.7)}</span></div></div><a class="b p" target="_blank" rel="noopener" href="${esc(wa(t.w,`Hola ${t.n}, soy ${D.user?D.user.nombre:'de Gooeco'}. Quiero el turno de hoy ${t.h} (${t.s}) por ${plata(t.v*.7)}. ¿Sigue libre?`))}">Lo quiero</a></div>`};
+const bg=u=>u?`style="background-image:url('${esc(encodeURI(u).replace(/'/g,'%27'))}')"`:'';
+const barrios=sel=>`<label>Barrio<select name="z">${opts(B,sel)}</select></label>`;
+const alerta=()=>`<p class="msg" role="alert">${msg}</p>`;
+const login=t=>`<h1>${t}</h1><p>Entrá con tu Gmail para continuar.</p><button class="p full" onclick="entrar()">Continuar con Google</button>${alerta()}`;
 const V={
-agenda(){const l=D.slots.filter(t=>(rubro==='Todos'||t.r===rubro)&&near(t.z)&&(t.free||rubro==='Todos')).sort((a,b)=>a.h.localeCompare(b.h));
-return `<div class="tabs">${Object.keys(I).map(r=>`<button aria-pressed="${r===rubro}" onclick="rubro='${r}';draw()">${ic(I[r])}${r}</button>`).join('')}</div>
-<div class="f"><button onclick="gps()" style="display:flex;gap:6px;align-items:center;margin-bottom:6px;color:var(--c)">${ic('M12 21s-7-6-7-12a7 7 0 0 1 14 0c0 6-7 12-7 12zM12 7a2 2 0 1 0 .1 0')}Usar mi ubicación</button>${cerca.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">${cerca.map(([z,d])=>`<button class="${z===barrio?'p':''}" onclick="barrio='${z}';draw()">${z}, ${d.toFixed(1).replace('.',',')} km</button>`).join('')}</div>`:''}<small role="status">${gpsMsg}</small><select aria-label="Barrio" onchange="barrio=this.value;draw()"><option value="">Todos los barrios</option>${opts(Object.keys(B),barrio)}</select><label class="ck"><input type="checkbox" ${lejos?'checked':''} onchange="lejos=this.checked;draw()">Puedo ir hasta 5 km más lejos</label></div>
-<h1>Agenda de hoy</h1>${l.map(row).join('')||'<p>No hay horarios libres con ese filtro. Probá sumar 5 km o pedí tu turno.</p>'}
+async agenda(){const l=await q(db.rpc('agenda_hoy',{p_rubro:rubro||null,p_barrio:barrio||null,p_mas_5km:lejos}));
+window.lista=l;
+return `<div class="tabs">${[{id:'',nombre:'Todos'},...R].map(r=>`<button aria-pressed="${r.id==rubro}" onclick="rubro='${r.id}';draw()">${ic(I[r.nombre]||I.Todos)}${esc(r.nombre)}</button>`).join('')}</div>
+<div class="f"><button class="b" style="gap:6px" onclick="gps()">${ic('M12 21s-7-6-7-12a7 7 0 0 1 14 0c0 6-7 12-7 12zM12 7a2 2 0 1 0 .1 0')}Usar mi ubicación</button> <small role="status">${gpsMsg}</small>
+<div>${cerca.map(c=>`<button class="${c.id==barrio?'p':''}" onclick="barrio=${c.id};draw()">${esc(c.nombre)}, ${String(c.km).replace('.',',')} km</button> `).join('')}</div>
+<select aria-label="Barrio" onchange="barrio=this.value;draw()"><option value="">Todos los barrios</option>${opts(B,barrio)}</select><label class="ck"><input type="checkbox" ${lejos?'checked':''} onchange="lejos=this.checked;draw()">Puedo ir hasta 5 km más lejos</label></div>
+<h1>Agenda de hoy</h1>${l.map(t=>t.estado==='ocupado'?`<div class="r"><time>${t.hora}</time><div>${esc(t.servicio)}, reservado</div></div>`:
+`<div class="r free"><time>${t.hora}</time><div>${rubro||Date.now()-new Date(t.creado_en)<36e5?'<div class="new">¡Agregado recientemente!</div>':''}<b>Se liberó este horario</b><div>${esc(t.servicio)}</div><small>${esc(t.comercio)}, ${esc(t.barrio)}</small><div><s>${plata(t.precio_habitual)}</s> <span class="price">${plata(t.precio_final)}</span></div></div><a class="b p" target="_blank" rel="noopener" href="${esc(wa(t.whatsapp,`Hola ${t.comercio}, soy ${perf?perf.nombre:'de Gooeco'}. Quiero el turno de hoy ${t.hora} (${t.servicio}) por ${plata(t.precio_final)}. ¿Sigue libre?`))}" onclick="contacto('${t.turno_id}')">Lo quiero</a></div>`).join('')||'<p>Todavía no hay horarios libres con ese filtro.</p>'}
 <button class="full" onclick="go('pedir')">Pedir un turno a mi medida</button>`},
-pedir(){if(!D.user)return V.perfil('Cargá tus datos para que el comercio pueda contactarte.');
-return `<h1>Pedí tu turno para hoy</h1><form onsubmit="pedir(event)"><label>Qué necesitás<select name="s">${Object.entries(S).map(([r,a])=>`<optgroup label="${r}">${opts(a.split(','))}</optgroup>`).join('')}</select></label><div class="two">${field('de','Puedo desde','','time')}${field('a','Hasta','','time')}</div>${field('max','Pago como máximo ($)','','number','required min="1"')}${barrios(barrio)}<label class="ck"><input type="checkbox" name="lejos">Puedo ir hasta 5 km más lejos</label><p class="msg" role="alert">${msg}</p><button class="p full">Publicar pedido</button></form>`},
-perfil(intro){const u=D.user||{};return `<h1>Mi perfil</h1>${intro?`<p>${intro}</p>`:''}<div class="logo" ${bg(u.foto)}>${u.foto?'':esc((u.nombre||'G')[0])}</div><form onsubmit="perfil(event)">${img('foto','Tu foto')}${field('nombre','Nombre',u.nombre)}${field('apellido','Apellido',u.apellido)}${field('cel','Celular (código de área sin 0, sin 15)',u.w,'tel')}<p class="msg" role="alert">${msg}</p><button class="p full">Guardar perfil</button></form>`},
-negocio(){const b=D.biz;
-if(!b)return `<h1>Sumá tu negocio</h1><p>Entrá con tu Gmail y publicá los horarios que se te liberan.</p><form onsubmit="alta(event)">${field('mail','Gmail','','email','required pattern=".+@gmail\\.com"')}<button class="p full">Continuar con Gmail</button></form><small>Ingreso simulado: todavía no verifica la cuenta con Google.</small>`;
-if(!b.w)return `<h1>Perfil del negocio</h1>${bizForm(b)}`;
-const mine=D.slots.filter(t=>t.mine),ok=mine.filter(t=>!t.free).length,asks=D.asks.filter(a=>near2(a,b.z));
-return `<div class="cover" ${bg(b.portada)}></div><div class="head"><div class="logo" ${bg(b.logo)}>${b.logo?'':esc(b.n[0])}</div><div><b>${esc(b.n)}</b><br><small>${esc(b.z)} · ${esc(b.mail)}</small></div></div>
-<div class="card stats"><div><b>${mine.length}</b><small>Turnos de último minuto ofrecidos</small></div><div><b>${ok}</b><small>Turnos concretados</small></div><div><b>${mine.length?Math.round(ok/mine.length*100):0}%</b><small>Disponibilidad optimizada con Gooeco</small></div></div>
-<form class="card" onsubmit="publicar(event)"><b>Liberar un horario de hoy</b><label>Servicio<select name="s">${Object.entries(S).map(([r,a])=>`<optgroup label="${r}">${opts(a.split(','))}</optgroup>`).join('')}</select></label><div class="two">${field('h','Hora','','time')}${field('v','Precio habitual ($)','','number','required min="1"')}</div><button class="p full">Publicar con 30% menos</button></form>
-${mine.map(t=>`<div class="r"><time>${esc(t.h)}</time><div>${esc(t.s)}</div>${t.free?`<button onclick="ok(${t.id})">Marcar concretado</button>`:'Concretado'}</div>`).join('')}
-<h1>Personas buscando turno</h1>${asks.map(a=>`<div class="r free"><div><b>${esc(a.quien)}</b><div>${esc(a.s)}, de ${esc(a.de)} a ${esc(a.a)}</div><small>Hasta ${plata(a.max)}, ${esc(a.z)}</small></div><a class="b p" target="_blank" rel="noopener" href="${esc(wa(a.w,`Hola ${a.quien}, soy de ${b.n}. Vi tu pedido de ${a.s} en Gooeco.`))}">Contactar</a></div>`).join('')||'<p>Todavía no hay pedidos cerca.</p>'}
-<button onclick="D.biz.w='';draw()">Editar perfil</button>`}};
-const near2=(a,z)=>a.z===z||(a.lejos&&km(a.z,z)<=5);
-const bizForm=b=>`<form onsubmit="negocio(event)">${img('logo','Logo (cuadrado)')}${img('portada','Foto de portada')}${field('n','Nombre del negocio',b.n)}${barrios(b.z)}${field('cel','Contacto: celular con WhatsApp','','tel')}<p class="msg" role="alert">${msg}</p><button class="p full">Guardar negocio</button></form>`;
-const foto=(f,max,sq)=>new Promise(res=>{if(!f||!f.size)return res('');const i=new Image;i.onload=()=>{const c=document.createElement('canvas'),m=Math.min(i.width,i.height),sw=sq?m:i.width,sh=sq?m:i.height,k=Math.min(1,max/sw);c.width=sw*k;c.height=sh*k;c.getContext('2d').drawImage(i,(i.width-sw)/2,(i.height-sh)/2,sw,sh,0,0,c.width,c.height);URL.revokeObjectURL(i.src);res(c.toDataURL('image/jpeg',.7))};i.onerror=()=>res('');i.src=URL.createObjectURL(f)});
-const read=e=>{e.preventDefault();return Object.fromEntries(new FormData(e.target))};
-const bad=t=>{msg=t;$('[role=alert]').textContent=t};
+async pedir(){if(!user)return login('Pedí tu turno');if(!perf)return V.perfil('Cargá tus datos para que el comercio pueda contactarte.');
+return `<h1>Pedí tu turno para hoy</h1><form onsubmit="enviar(event,pedir)"><label>Qué necesitás<select name="s">${servicios()}</select></label><div class="two">${field('de','Puedo desde','','time')}${field('a','Hasta','','time')}</div>${field('max','Pago como máximo ($)','','number','required min="1"')}${barrios(barrio)}<label class="ck"><input type="checkbox" name="lejos">Puedo ir hasta 5 km más lejos</label>${alerta()}<button class="p full">Publicar pedido</button></form>`},
+async perfil(intro){if(!user)return login('Mi perfil');const u=perf||{};
+return `<h1>Mi perfil</h1>${typeof intro==='string'?`<p>${intro}</p>`:''}<div class="logo" ${bg(u.foto_url)}></div><form onsubmit="enviar(event,guardarPerfil)">${img('foto','Tu foto')}${field('nombre','Nombre',u.nombre)}${field('apellido','Apellido',u.apellido)}${field('cel','Celular (código de área sin 0, sin 15)',u.celular,'tel')}${alerta()}<button class="p full">Guardar perfil</button></form><button class="full" onclick="salir()">Cerrar sesión</button>`},
+async negocio(){if(!user)return login('Sumá tu negocio');
+if(!biz||editar){const b=biz||{};return `<h1>Perfil del negocio</h1><form onsubmit="enviar(event,guardarNegocio)">${img('logo','Logo (cuadrado)')}${img('portada','Foto de portada')}${field('n','Nombre del negocio',b.nombre)}${barrios(b.barrio_id)}${field('cel','Contacto: celular con WhatsApp',b.whatsapp,'tel')}${alerta()}<button class="p full">Guardar negocio</button></form>`}
+const [e,mine,asks]=await Promise.all([q(db.rpc('estadisticas_comercio',{p_comercio:biz.id})),q(db.from('turnos').select('*').eq('comercio_id',biz.id).gte('inicio',hoy()+'T00:00:00-03:00').order('inicio')),q(db.rpc('pedidos_cercanos'))]);
+const s=e[0];
+return `<div class="cover" ${bg(biz.portada_url)}></div><div class="head"><div class="logo" ${bg(biz.logo_url)}></div><div><b>${esc(biz.nombre)}</b><br><small>${esc(B.find(b=>b.id===biz.barrio_id)?.nombre)}</small></div></div>
+<div class="card stats"><div><b>${s.ofrecidos}</b><small>Turnos de último minuto ofrecidos</small></div><div><b>${s.concretados}</b><small>Turnos concretados</small></div><div><b>${s.disponibilidad_optimizada}%</b><small>Disponibilidad optimizada con Gooeco</small></div></div>
+<form class="card" onsubmit="enviar(event,publicar)"><b>Cargar un horario de hoy</b><label>Servicio<select name="s">${servicios()}</select></label><div class="two">${field('h','Hora','','time')}${field('v','Precio habitual ($)','','number','min="1"')}</div><small>Sin precio se muestra como reservado.</small>${alerta()}<button class="p full">Publicar (libres con 30% menos)</button></form>
+${mine.map(t=>`<div class="r"><time>${hora(t.inicio)}</time><div>${esc(S.find(x=>x.id===t.servicio_id)?.nombre)}</div>${t.estado==='libre'?`<button onclick="concretar('${t.id}')">Marcar concretado</button>`:t.estado}</div>`).join('')}
+<h1>Personas buscando turno</h1>${biz.verificado?asks.map(a=>`<div class="r free"><div><b>${esc(a.nombre+' '+a.apellido)}</b><div>${esc(a.servicio)}, de ${a.desde.slice(0,5)} a ${a.hasta.slice(0,5)}</div><small>Hasta ${plata(a.precio_max)}, ${esc(a.barrio)}</small></div><a class="b p" target="_blank" rel="noopener" href="${esc(wa(a.celular,`Hola ${a.nombre}, soy de ${biz.nombre}. Vi tu pedido en Gooeco.`))}">Contactar</a></div>`).join('')||'<p>Todavía no hay pedidos cerca.</p>':'<p>Vas a ver los pedidos cuando verifiquemos tu negocio.</p>'}
+<button class="full" onclick="editar=true;draw()">Editar perfil</button>`}};
+const NAV=[['agenda','Agenda','M5 5h14v15H5zM5 10h14M9 3v4M15 3v4'],['pedir','Pedir turno','M11 4a7 7 0 1 0 .1 0M16 16l5 5'],['negocio','Mi negocio','M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6'],['perfil','Perfil','M12 3a4 4 0 1 0 .1 0M4 21c1-9 15-9 16 0']];
+async function draw(){const n=++turno;
+$('#nav').innerHTML=NAV.map(([k,t,d])=>`<button aria-pressed="${v===k}" onclick="go('${k}')">${ic(d)}${t}</button>`).join('');
+try{const h=await V[v]();if(n===turno)$('#m').innerHTML=h}catch(e){if(n===turno){$('#m').innerHTML='';fail(e)}}}
+function go(x){v=x;msg='';editar=false;try{sessionStorage.v=x}catch(e){}draw();scrollTo(0,0)}
+const entrar=async()=>{try{await q(db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}}))}catch(e){fail(e)}};
+const salir=async()=>{await db.auth.signOut();user=perf=biz=null;go('agenda')};
+function contacto(id){if(!user||perf)db.from('contactos').insert({turno_id:id}).then(()=>{})}
+async function enviar(e,fn){e.preventDefault();const form=e.target,btn=form.querySelector('button.p'),f=Object.fromEntries(new FormData(form));btn.disabled=true;try{await fn(f,form)}catch(x){fail(x)}btn.disabled=false}
+const aviso=t=>{$('[role=alert]').textContent=t};
 const badTel='Revisá el celular: son 10 dígitos, sin 0 ni 15.';
-async function perfil(e){const f=read(e),w=tel(f.cel);if(!w)return bad(badTel);D.user={nombre:f.nombre,apellido:f.apellido,w,foto:await foto(f.foto,200,true)||D.user?.foto};save();draw();bad('Perfil guardado.')}
-function alta(e){const f=read(e);D.biz={mail:f.mail};save();draw()}
-async function negocio(e){const f=read(e),w=tel(f.cel);if(!w)return bad(badTel);D.biz={...D.biz,n:f.n,z:f.z,w,logo:await foto(f.logo,200,true)||D.biz.logo,portada:await foto(f.portada,700)||D.biz.portada};save();go('negocio')}
-function publicar(e){const f=read(e),b=D.biz,r=Object.keys(S).find(k=>S[k].split(',').includes(f.s));D.slots.push(slot(f.h,f.s,r,+f.v,b.z,b.n,{w:b.w,mine:true,added:true,id:Date.now()}));save();draw()}
-function ok(id){D.slots.find(t=>t.id===id).free=false;save();draw()}
-function pedir(e){const f=read(e),u=D.user;if(f.de>=f.a)return bad('La hora final tiene que ser posterior a la inicial.');D.asks.push({...f,lejos:!!f.lejos,quien:u.nombre+' '+u.apellido,w:u.w});save();e.target.reset();bad('Pedido publicado. Los comercios cercanos te pueden escribir.')}
-function draw(){$('#m').innerHTML=V[v]();
-$('#nav').innerHTML=[['agenda','Agenda','M5 5h14v15H5zM5 10h14M9 3v4M15 3v4'],['pedir','Pedir turno','M11 4a7 7 0 1 0 .1 0M16 16l5 5'],['negocio','Mi negocio','M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6'],['perfil','Perfil','M12 3a4 4 0 1 0 .1 0M4 21c1-9 15-9 16 0']].map(([k,t,d])=>`<button aria-pressed="${v===k}" onclick="go('${k}')">${ic(d)}${t}</button>`).join('')}
-draw();gps();
+const subir=async(f,max,sq)=>{if(!f||!f.size)return null;const i=await createImageBitmap(f),m=Math.min(i.width,i.height),sw=sq?m:i.width,sh=sq?m:i.height,k=Math.min(1,max/sw),c=document.createElement('canvas');c.width=sw*k;c.height=sh*k;c.getContext('2d').drawImage(i,(i.width-sw)/2,(i.height-sh)/2,sw,sh,0,0,c.width,c.height);
+const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.8)),path=`${user.id}/${crypto.randomUUID()}.jpg`,s=db.storage.from('imagenes');await q(s.upload(path,blob,{contentType:'image/jpeg'}));return s.getPublicUrl(path).data.publicUrl};
+async function guardarPerfil(f){const celular=tel(f.cel);if(!celular)return aviso(badTel);const foto=await subir(f.foto,300,true);
+perf=await q(db.from('perfiles').upsert({id:user.id,nombre:f.nombre,apellido:f.apellido,celular,foto_url:foto||perf?.foto_url}).select().single());msg='Perfil guardado.';await draw();msg=''}
+async function guardarNegocio(f){const whatsapp=tel(f.cel);if(!whatsapp)return aviso(badTel);
+const d={nombre:f.n,barrio_id:+f.z,whatsapp},l=await subir(f.logo,300,true),p=await subir(f.portada,900);if(l)d.logo_url=l;if(p)d.portada_url=p;
+const t=db.from('comercios');biz=await q((biz?t.update(d).eq('id',biz.id):t.insert(d)).select().single());go('negocio')}
+async function publicar(f){const inicio=`${hoy()}T${f.h}:00-03:00`;if(f.v&&new Date(inicio)<new Date())return aviso('Ese horario ya pasó.');
+await q(db.from('turnos').insert({comercio_id:biz.id,servicio_id:+f.s,inicio,precio_habitual:f.v?+f.v:null,estado:f.v?'libre':'ocupado'}));draw()}
+async function concretar(id){try{await q(db.from('turnos').update({estado:'concretado'}).eq('id',id));draw()}catch(e){fail(e)}}
+async function pedir(f,form){if(f.de>=f.a)return aviso('La hora final tiene que ser posterior a la inicial.');
+await q(db.from('pedidos').insert({servicio_id:+f.s,barrio_id:+f.z,acepta_5km:!!f.lejos,desde:f.de,hasta:f.a,precio_max:+f.max}));form.reset();aviso('Pedido publicado.')}
+function gps(){const fin=t=>{gpsMsg=t;if(v==='agenda')draw()},no='No pudimos usar el GPS. Elegí el barrio de la lista.';
+if(!navigator.geolocation)return fin(no);
+navigator.geolocation.getCurrentPosition(async p=>{try{cerca=await q(db.rpc('barrios_cercanos',{p_lat:p.coords.latitude,p_lng:p.coords.longitude}));if(cerca.length&&!barrio)barrio=cerca[0].id;fin(cerca.length?'':'No hay barrios de Gooeco cerca tuyo.')}catch(e){fin(no)}},()=>fin(no),{timeout:8000})}
+async function cargarUsuario(s){user=s?.user||null;perf=biz=null;if(user)[perf,biz]=await Promise.all([q(db.from('perfiles').select('*').eq('id',user.id).maybeSingle()),q(db.from('comercios').select('*').eq('owner_id',user.id).maybeSingle())])}
+(async()=>{try{if(!db)throw Error('sin librería');
+[B,R,S]=await Promise.all(['barrios','rubros','servicios'].map(t=>q(db.from(t).select('*').order('id'))));
+await cargarUsuario((await db.auth.getSession()).data.session);
+try{v=sessionStorage.v||v}catch(e){}
+await draw();gps()}catch(e){fail(e)}})();
 </script>
 </body>
 </html>
