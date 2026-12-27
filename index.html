@@ -98,7 +98,7 @@ nav svg{stroke-width:1.8;width:22px;height:22px}
 .pista button{flex:none;width:52px;height:52px;min-height:0;padding:0;margin-right:8px;border-radius:12px;border:1px solid var(--l);background:var(--s) center/cover;color:var(--c);font-size:20px;font-weight:800}
 .pista.quieta{animation:none;width:auto;flex-wrap:wrap;row-gap:8px}
 .pista button.ultimo{border:2px solid var(--c);animation:titila 1.2s ease-in-out infinite}
-@keyframes titila{50%{opacity:.35}}
+@keyframes titila{50%{border-color:transparent}}
 textarea::placeholder{font-size:13px}
 @media(prefers-reduced-motion:reduce){.pista button.ultimo{animation:none}}
 @keyframes corre{to{transform:translateX(-50%)}}
@@ -107,10 +107,13 @@ textarea::placeholder{font-size:13px}
 #ficha .cover{border-radius:0;height:110px}#ficha iframe{height:126px}
 #ficha .x{position:absolute;top:8px;right:8px;width:32px;padding:0;border-radius:50%;font-size:20px;z-index:2;box-shadow:0 2px 8px #0004}
 #ficha .head{margin-left:0}
+.cab{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:8px;row-gap:4px;text-align:left}
+.cab>div{grid-column:1/-1}
+#gps{gap:5px;font-size:11px}#gps svg{width:15px;height:15px}#gps[hidden]{display:none}
 </style>
 </head>
 <body>
-<div id="app"><header style="text-align:center"><img src="logo.png" alt="Gooeco" style="display:block;height:22px;width:auto;margin:0 auto"><div style="white-space:nowrap;font-size:min(11px,2.45vw)">Aprovechá el día, aprovechá el precio. Llená tus huecos.</div></header><main id="m"></main></div>
+<div id="app"><header class="cab"><img src="logo.png" alt="Gooeco" style="display:block;height:22px;width:auto"><button type="button" id="gps" class="b" onclick="gps()" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6-7-12a7 7 0 0 1 14 0c0 6-7 12-7 12zM12 7a2 2 0 1 0 .1 0"/></svg>Usar mi ubicación</button><div style="white-space:nowrap;font-size:min(11px,2.45vw)">Aprovechá el día, aprovechá el precio. Llená tus huecos.</div></header><main id="m"></main></div>
 <nav id="nav"></nav>
 <div id="toasts" aria-live="polite"></div>
 <dialog id="ubicacion"></dialog>
@@ -196,7 +199,7 @@ async agenda(){const l=await q(db.rpc('agenda_hoy',{p_rubro:rubro||null,p_barrio
 window.lista=l;await cargarCentros();await cargarLugares(l);
 return `<div class="tabs">${[{id:'',nombre:'Todos'},...R].map(r=>`<button aria-pressed="${r.id==rubro}" onclick="rubro='${r.id}';draw()">${ic(I[r.nombre]||I.Todos)}${esc(r.nombre)}</button>`).join('')}</div>
 ${carrusel()}
-<div class="f"><button class="b" style="gap:6px" onclick="gps()">${ic('M12 21s-7-6-7-12a7 7 0 0 1 14 0c0 6-7 12-7 12zM12 7a2 2 0 1 0 .1 0')}Usar mi ubicación</button> <small role="status">${gpsMsg}</small>
+<div class="f"><small role="status">${gpsMsg}</small>
 <div class="cerca">${cerca.slice(0,2).map(c=>`<button class="${c.id==barrio?'p':''}" onclick="barrio=${c.id};draw()">${esc(c.nombre)}<span>${String(c.km).replace('.',',')} km</span></button>`).join('')}
 <select aria-label="Barrio" onchange="barrio=this.value;draw()"><option value="">Todos los barrios</option>${opts(B,barrio)}</select></div><label class="ck"><input type="checkbox" ${lejos?'checked':''} onchange="lejos=this.checked;draw()">Puedo ir hasta 5 km más lejos</label></div>
 <h1>Agenda de hoy</h1>${l.map(t=>t.estado==='ocupado'?`<div class="r"><time>${t.hora}</time><div>${esc(t.servicio)}, reservado</div></div>`:
@@ -228,6 +231,7 @@ ${mine.map(t=>`<div class="r"><time>${hora(t.inicio)}</time><div>${esc(t.detalle
 <h1>Personas buscando turno</h1>${biz.verificado?asks.map(a=>`<div class="r free"><div><b>${esc(a.nombre+' '+a.apellido)}</b><div>${esc(a.servicio)}, de ${a.desde.slice(0,5)} a ${a.hasta.slice(0,5)}</div><small>Hasta ${plata(a.precio_max)}, ${esc(a.barrio)}</small></div><a class="b p" target="_blank" rel="noopener" href="${esc(wa(a.celular,`Hola ${a.nombre}, soy de ${biz.nombre}. Vi tu pedido en Gooeco.`))}">Contactar</a></div>`).join('')||'<p>Todavía no hay pedidos cerca.</p>':'<p>Vas a ver los pedidos cuando verifiquemos tu negocio.</p>'}`}};
 const NAV=[['agenda','Turnos','M8 5h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4zM4.5 10h15M8.5 3v4M15.5 3v4'],['pedir','Pedir turno','M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM16.2 16.2 20 20'],['negocio','Mi negocio','M5 11v6a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-6M5.6 5.5C6 4.6 6.800 4 7.8 4h8.4c1 0 1.800.6 2.2 1.5L20 9a2.7 2.7 0 0 1-5.300.5 2.8 2.8 0 0 1-5.4 0A2.7 2.7 0 0 1 4 9zM10 20v-3a2 2 0 0 1 4 0v3'],['stats','Estadísticas','M6 19v-6M12 19V5M18 19v-9'],['perfil','Perfil','M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM5 20c0-3.300 3.100-5 7-5s7 1.700 7 5']];
 async function draw(){const n=++turno;
+$('#gps').hidden=v!=='agenda';
 if(actual)actual.classList.toggle('oculto',v!=='agenda');else siguiente();
 $('#nav').innerHTML=NAV.map(([k,t,d])=>`<button aria-pressed="${v===k}" onclick="go('${k}')">${ic(d)}${t}</button>`).join('');
 try{const h=await V[v]();if(n===turno){$('#m').innerHTML=h;montarMapa()}}catch(e){if(n===turno){$('#m').innerHTML='';fail(e)}}}
