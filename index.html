@@ -110,9 +110,9 @@ textarea::placeholder{font-size:13px}
 #ficha .head{margin-left:0}
 .cab{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:8px;row-gap:4px;text-align:left}
 .cab>div{grid-column:1/-1}
-#gps{gap:5px;font-size:11px}#gps svg{width:15px;height:15px}#gps[hidden]{display:none}
+#gps,.gps{gap:5px;font-size:11px}#gps svg,.gps svg{width:15px;height:15px}#gps[hidden]{display:none}.donde{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;font-size:11px;color:var(--m)}
 .cab>div.lema{color:var(--c);font-size:13px;font-weight:600;text-align:center;line-height:1.35}.lema span{display:inline-block}
-#gps.activo::after{content:"";width:8px;height:8px;border-radius:50%;background:#16a34a;flex:none}
+#gps.activo::after,.gps.activo::after{content:"";width:8px;height:8px;border-radius:50%;background:#16a34a;flex:none}
 .carrusel+.f{margin-top:0}.f>small:empty{display:none}.carrusel+.f .cerca{padding-top:17px}
 .two:has(input[name=h]){grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}input[name=h]{-webkit-appearance:none;appearance:none}
 textarea[maxlength="500"]{height:67px;min-height:0}
@@ -156,10 +156,11 @@ const llano=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLower
 const esCaba=new Set(CABA.split(',').map(llano));
 const zonas=sel=>{const o=[...B].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')),g=(t,l)=>l.length?`<optgroup label="${t}">${opts(l,sel)}</optgroup>`:'';
 return g('CABA',o.filter(b=>esCaba.has(llano(b.nombre))))+g('Gran Buenos Aires y otros',o.filter(b=>!esCaba.has(llano(b.nombre))))};
-function elegirZona(sel){const f=sel.form,est=f.querySelector('[data-gps]');f.lat.value=f.lng.value='';est.textContent='';if(sel.value!=='gps')return;
-const no='No pudimos obtener tu ubicación. Activá el permiso o elegí un barrio.';if(!navigator.geolocation){est.textContent=no;return}
-est.textContent='Buscando tu ubicación…';
-navigator.geolocation.getCurrentPosition(p=>{if(sel.value!=='gps')return;f.lat.value=p.coords.latitude;f.lng.value=p.coords.longitude;est.textContent='✓ Ubicación lista'},()=>{if(sel.value==='gps')est.textContent=no},{enableHighAccuracy:true,timeout:10000})}
+function quitarUbicacion(f){f.lat.value=f.lng.value='';f.z.required=true;f.z.options[0].text='Elegí tu barrio';f.querySelector('.gps').classList.remove('activo');f.querySelector('[data-gps]').textContent=''}
+function miUbicacion(btn){const f=btn.form,est=f.querySelector('[data-gps]'),no='No pudimos usar el GPS. Elegí el barrio de la lista.';
+quitarUbicacion(f);if(!navigator.geolocation){est.textContent=no;return}
+const antes=f.z.value;est.textContent='Buscando tu ubicación…';btn.disabled=true;
+navigator.geolocation.getCurrentPosition(p=>{btn.disabled=false;if(f.z.value!==antes)return;f.lat.value=p.coords.latitude;f.lng.value=p.coords.longitude;f.z.value='';f.z.required=false;f.z.options[0].text='Mi ubicación actual';btn.classList.add('activo');est.textContent=''},()=>{btn.disabled=false;est.textContent=no},{enableHighAccuracy:true,timeout:10000})}
 const alerta=()=>`<p class="msg" role="alert">${msg}</p>`;
 const login=t=>`<h1>${t}</h1><p>Entrá con tu Gmail para continuar.</p><button class="p full" onclick="entrar()">Continuar con Google</button>${alerta()}`;
 const falta=t=>new Date(`${hoy()}T${t.hora.slice(0,5)}:00-03:00`)-Date.now();
@@ -222,7 +223,7 @@ ${carrusel()}
 `<div class="r free"><time>${t.hora}</time><div>${porVencer(t)?'<div class="pronto">Vence pronto</div>':''}${rubro||Date.now()-new Date(t.creado_en)<36e5?'<div class="new">¡Agregado recientemente!</div>':''}<b>Se liberó este horario</b><div>${esc(t.servicio)}</div><small>${esc(t.comercio)}, ${esc(t.barrio)}</small>${lugar(t)}<div><s>${plata(t.precio_habitual)}</s> <span class="price">${plata(t.precio_final)}</span></div></div><a class="b p" target="_blank" rel="noopener" href="${esc(wa(t.whatsapp,`Hola ${t.comercio}, soy ${perf?perf.nombre:'de Gooeco'}. Quiero el turno de hoy ${t.hora} (${t.servicio}) por ${plata(t.precio_final)}. ¿Sigue libre?`))}" onclick="contacto('${t.turno_id}')">Lo quiero</a></div>`).join('')||'<p>Todavía no hay horarios libres con ese filtro.</p>'}
 <button class="full" onclick="go('pedir')">Pedir un turno a mi medida</button>`},
 async pedir(){if(!user)return login('Pedí tu turno');if(!perf)return V.perfil('Cargá tus datos para que el comercio pueda contactarte.');
-return `<h1>Pedí tu turno para hoy</h1><form onsubmit="enviar(event,pedir)"><label>Necesito esto:<textarea name="detalle" rows="3" maxlength="500" placeholder="Escribí lo que necesitás"></textarea></label><label>Servicio<select name="s">${servicios()}</select></label><div class="two">${field('de','Puedo desde','','time')}${field('a','Hasta','','time')}</div>${field('max','Pago como máximo ($)','','number','required min="1"')}<label>¿Dónde estás?<select name="z" required onchange="elegirZona(this)"><option value="">Elegí tu barrio</option><option value="gps">📍 Usar mi ubicación actual (GBA o interior)</option>${zonas(barrio)}</select></label><small data-gps role="status"></small><input type="hidden" name="lat"><input type="hidden" name="lng"><label class="ck"><input type="checkbox" name="lejos">Puedo ir hasta 5 km más lejos</label>${alerta()}<button class="p full">Publicar pedido</button></form>`},
+return `<h1>Pedí tu turno para hoy</h1><form onsubmit="enviar(event,pedir)"><label>Necesito esto:<textarea name="detalle" rows="3" maxlength="500" placeholder="Escribí lo que necesitás"></textarea></label><label>Servicio<select name="s">${servicios()}</select></label><div class="two">${field('de','Puedo desde','','time')}${field('a','Hasta','','time')}</div>${field('max','Pago como máximo ($)','','number','required min="1"')}<div class="donde">¿Dónde estás?<button type="button" class="b gps" onclick="miUbicacion(this)">${ic('M12 21s-7-6-7-12a7 7 0 0 1 14 0c0 6-7 12-7 12zM12 7a2 2 0 1 0 .1 0')}Usar mi ubicación</button></div><label><select name="z" aria-label="Barrio" required onchange="quitarUbicacion(this.form)"><option value="">Elegí tu barrio</option>${zonas(barrio)}</select></label><small data-gps role="status"></small><input type="hidden" name="lat"><input type="hidden" name="lng"><label class="ck"><input type="checkbox" name="lejos">Puedo ir hasta 5 km más lejos</label>${alerta()}<button class="p full">Publicar pedido</button></form>`},
 async perfil(intro){if(!user)return login('Mi perfil');const g=user.user_metadata||{},[primero='',...resto]=(g.full_name||g.name||'').split(' ');
 const u=perf||{nombre:g.given_name||primero,apellido:g.family_name||resto.join(' '),foto_url:g.avatar_url};
 return `<h1>Mi perfil</h1>${typeof intro==='string'?`<p>${intro}</p>`:''}<div class="logo" ${bg(u.foto_url)}></div><form onsubmit="enviar(event,guardarPerfil)">${img('foto','Tu foto')}${field('nombre','Nombre',u.nombre)}${field('apellido','Apellido',u.apellido)}${field('cel','Celular (código de área sin 0, sin 15)',u.celular,'tel')}${alerta()}<button class="p full">Guardar perfil</button></form><button class="full" onclick="salir()">Cerrar sesión</button>`},
@@ -271,8 +272,8 @@ const gen=S.find(x=>x.rubro_id==f.r&&x.nombre.startsWith('Turno de '));if(!gen)r
 await q(db.from('turnos').insert({comercio_id:biz.id,servicio_id:gen.id,detalle,inicio,precio_habitual:f.v?+f.v:null,estado:f.v?'libre':'ocupado'}));listo(f.v?'¡Tu turno fue cargado!':'¡Tu horario reservado fue cargado!');draw();revisar()}
 async function concretar(id){try{await q(db.from('turnos').update({estado:'concretado'}).eq('id',id));listo('¡Turno marcado como concretado!');draw()}catch(e){fail(e)}}
 async function pedir(f,form){if(f.de>=f.a)return aviso('La hora final tiene que ser posterior a la inicial.');
-const porGps=f.z==='gps';if(porGps&&!f.lat)return aviso('Todavía no tenemos tu ubicación. Esperá un momento o elegí un barrio.');
-await q(db.from('pedidos').insert({servicio_id:+f.s,barrio_id:porGps?null:+f.z,...(porGps?{lat:+(+f.lat).toFixed(3),lng:+(+f.lng).toFixed(3)}:{}),acepta_5km:!!f.lejos,desde:f.de,hasta:f.a,precio_max:+f.max,detalle:f.detalle.trim()||null}));form.reset();form.querySelector('[data-gps]').textContent='';listo('¡Tu pedido fue publicado!')}
+const porGps=!f.z&&!!f.lat;if(porGps&&!f.lat)return aviso('Todavía no tenemos tu ubicación. Esperá un momento o elegí un barrio.');
+await q(db.from('pedidos').insert({servicio_id:+f.s,barrio_id:porGps?null:+f.z,...(porGps?{lat:+(+f.lat).toFixed(3),lng:+(+f.lng).toFixed(3)}:{}),acepta_5km:!!f.lejos,desde:f.de,hasta:f.a,precio_max:+f.max,detalle:f.detalle.trim()||null}));form.reset();quitarUbicacion(form);listo('¡Tu pedido fue publicado!')}
 function gps(){const fin=(t,ok)=>{$('#gps').classList.toggle('activo',!!ok);gpsMsg=t;if(v==='agenda')draw()},no='No pudimos usar el GPS. Elegí el barrio de la lista.';
 if(!navigator.geolocation)return fin(no);
 navigator.geolocation.getCurrentPosition(async p=>{try{cerca=await q(db.rpc('barrios_cercanos',{p_lat:p.coords.latitude,p_lng:p.coords.longitude}));if(cerca.length&&!barrio)barrio=cerca[0].id;fin(cerca.length?'':'No hay barrios de Gooeco cerca tuyo.',true)}catch(e){fin(no)}},()=>fin(no),{timeout:8000})}
