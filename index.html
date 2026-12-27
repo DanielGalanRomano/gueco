@@ -111,12 +111,12 @@ textarea::placeholder{font-size:13px}
 .cab{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:8px;row-gap:4px;text-align:left}
 .cab>div{grid-column:1/-1}
 #gps{gap:5px;font-size:11px}#gps svg{width:15px;height:15px}#gps[hidden]{display:none}
-.cab>div.lema{font-size:13px;font-weight:600;text-align:center;line-height:1.35}.lema span{display:inline-block}
+.cab>div.lema{color:var(--c);font-size:13px;font-weight:600;text-align:center;line-height:1.35}.lema span{display:inline-block}
 #gps.activo::after{content:"";width:8px;height:8px;border-radius:50%;background:#16a34a;flex:none}
 </style>
 </head>
 <body>
-<div id="app"><header class="cab"><img src="logo.png" alt="Gooeco" style="display:block;height:22px;width:auto"><button type="button" id="gps" class="b" onclick="gps()" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6-7-12a7 7 0 0 1 14 0c0 6-7 12-7 12zM12 7a2 2 0 1 0 .1 0"/></svg>Usar mi ubicación</button><div class="lema"><span>Aprovechá el día, aprovechá el precio.</span> <span>Llená tus huecos.</span></div></header><main id="m"></main></div>
+<div id="app"><header class="cab"><img src="logo.png" alt="Gooeco" style="display:block;height:22px;width:auto"><button type="button" id="gps" class="b" onclick="gps()" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6-7-12a7 7 0 0 1 14 0c0 6-7 12-7 12zM12 7a2 2 0 1 0 .1 0"/></svg>Usar mi ubicación</button><div class="lema"><span>¡Aprovechá el día, el precio</span> <span>y llená tus huecos!</span></div></header><main id="m"></main></div>
 <nav id="nav"></nav>
 <div id="toasts" aria-live="polite"></div>
 <dialog id="ubicacion"></dialog>
