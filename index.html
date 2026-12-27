@@ -53,6 +53,7 @@ button[aria-busy]::after{content:"";display:inline-block;width:10px;height:10px;
 .pronto{color:#b45309;font-weight:800;font-size:10px}.pronto::before{content:"";display:inline-block;width:6px;height:6px;margin-right:4px;border-radius:50%;background:currentColor;animation:late 1.4s infinite}
 #toasts{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:8px;right:8px;max-width:390px;margin:auto;z-index:20;display:grid;gap:6px;pointer-events:none}
 .toast{pointer-events:auto;position:relative;overflow:hidden;background:var(--bg);border:1px solid var(--l);border-radius:12px;box-shadow:0 8px 24px #1c203026;padding:10px 36px 12px 12px;animation:baja .3s both}
+.toast.oculto{position:absolute;visibility:hidden}
 .toast.ok{border-color:var(--c);font-weight:800}
 .toast.fuera{animation:sale .25s forwards}
 .toast .x{position:absolute;top:4px;right:4px;border:0;min-height:28px;font-size:18px}
@@ -107,7 +108,7 @@ el.innerHTML=`${html}<button class="x" aria-label="Cerrar">×</button><i style="
 let t;el.cerrar=()=>{if(el.ido)return;el.ido=true;clearTimeout(t);el.classList.add('fuera');setTimeout(()=>{el.remove();if(actual===el){actual=null;siguiente()}},250)};
 el.querySelector('.x').onclick=el.cerrar;t=setTimeout(el.cerrar,ms);$('#toasts')[clase==='ok'?'append':'prepend'](el);return el}
 const listo=t=>cartel(esc(t),2000,'ok');
-function siguiente(){if(actual)return;let t;while((t=cola.shift())&&!porVencer(t));if(!t)return;
+function siguiente(){if(actual||v!=='agenda')return;let t;while((t=cola.shift())&&!porVencer(t));if(!t)return;
 vistos.add(t.turno_id);try{sessionStorage.vistos=JSON.stringify([...vistos])}catch(e){}
 actual=cartel(`<div class="pronto">Está por vencer: hoy a las ${esc(t.hora)}</div>${datos(t)}<a class="b p" target="_blank" rel="noopener" href="${esc(linkWa(t))}" onclick="contacto('${esc(t.turno_id)}')">Lo quiero</a>`,Math.min(3e5,falta(t)),'vence');actual.id_turno=t.turno_id}
 async function revisar(){if(document.hidden)return;try{const l=await q(db.rpc('agenda_hoy',{p_rubro:null,p_barrio:null,p_mas_5km:false}));
@@ -152,6 +153,7 @@ ${mine.map(t=>`<div class="r"><time>${hora(t.inicio)}</time><div>${esc(S.find(x=
 <button class="full" onclick="editar=true;draw()">Editar perfil</button>`}};
 const NAV=[['agenda','Agenda','M5 5h14v15H5zM5 10h14M9 3v4M15 3v4'],['pedir','Pedir turno','M11 4a7 7 0 1 0 .1 0M16 16l5 5'],['negocio','Mi negocio','M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6'],['stats','Estadísticas','M5 20V11M12 20V4M19 20v-6'],['perfil','Perfil','M12 3a4 4 0 1 0 .1 0M4 21c1-9 15-9 16 0']];
 async function draw(){const n=++turno;
+if(actual)actual.classList.toggle('oculto',v!=='agenda');else siguiente();
 $('#nav').innerHTML=NAV.map(([k,t,d])=>`<button aria-pressed="${v===k}" onclick="go('${k}')">${ic(d)}${t}</button>`).join('');
 try{const h=await V[v]();if(n===turno)$('#m').innerHTML=h}catch(e){if(n===turno){$('#m').innerHTML='';fail(e)}}}
 function go(x){v=x;msg='';editar=false;try{sessionStorage.v=x}catch(e){}draw().then(animar);scrollTo(0,0)}
