@@ -43,11 +43,34 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 button,.b,input,select,textarea,label{touch-action:manipulation}
 .ck input{min-height:0}
 body{zoom:1.15}
+button,.b{transition:transform .12s,filter .15s,background .2s,color .2s}
+button:active,.b:active{transform:scale(.95)}
+@media(hover:hover){button:hover,.b:hover{filter:brightness(.96)}.r,.card{transition:transform .15s,box-shadow .15s}.r:hover{transform:translateY(-1px);box-shadow:0 3px 10px #002bb418}}
+nav [aria-pressed=true] svg{animation:pop .3s}
+.in>*{animation:sube .3s both}.in>:nth-child(2){animation-delay:.04s}.in>:nth-child(3){animation-delay:.08s}.in>:nth-child(n+4){animation-delay:.12s}
+button[aria-busy]{pointer-events:none;opacity:.75}
+button[aria-busy]::after{content:"";display:inline-block;width:10px;height:10px;margin-left:8px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:gira .7s linear infinite}
+.pronto{color:#b45309;font-weight:800;font-size:10px}.pronto::before{content:"";display:inline-block;width:6px;height:6px;margin-right:4px;border-radius:50%;background:currentColor;animation:late 1.4s infinite}
+#toasts{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:8px;right:8px;max-width:390px;margin:auto;z-index:20;display:grid;gap:6px;pointer-events:none}
+.toast{pointer-events:auto;position:relative;overflow:hidden;background:var(--bg);border:1px solid var(--l);border-radius:12px;box-shadow:0 8px 24px #1c203026;padding:10px 36px 12px 12px;animation:baja .3s both}
+.toast.ok{border-color:var(--c);font-weight:800}
+.toast.fuera{animation:sale .25s forwards}
+.toast .x{position:absolute;top:4px;right:4px;border:0;min-height:28px;font-size:18px}
+.toast i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--c);transform-origin:left;animation:cuenta linear forwards}
+@keyframes pop{50%{transform:translateY(-3px) scale(1.15)}}
+@keyframes sube{from{opacity:0;transform:translateY(8px)}}
+@keyframes baja{from{opacity:0;transform:translateY(-16px)}}
+@keyframes sale{to{opacity:0;transform:translateY(-16px)}}
+@keyframes cuenta{to{transform:scaleX(0)}}
+@keyframes gira{to{transform:rotate(360deg)}}
+@keyframes late{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.in>*,nav svg,.pronto::before,.toast,button{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="app"><header><img src="logo.png" alt="Gooeco" style="display:block;height:30px;width:auto"><div>Aprovechá el día, aprovechá el precio.</div></header><main id="m"></main></div>
 <nav id="nav"></nav>
+<div id="toasts" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const db=window.supabase&&supabase.createClient('https://ihnahjzoccufuzmoybif.supabase.co','sb_publishable_L7gmHZ-2VnVUaJ33p8ENRw_DhJCV5F_');
@@ -74,6 +97,24 @@ const bg=u=>u?`style="background-image:url('${esc(encodeURI(u).replace(/'/g,'%27
 const barrios=sel=>`<label>Barrio<select name="z">${opts(B,sel)}</select></label>`;
 const alerta=()=>`<p class="msg" role="alert">${msg}</p>`;
 const login=t=>`<h1>${t}</h1><p>Entrá con tu Gmail para continuar.</p><button class="p full" onclick="entrar()">Continuar con Google</button>${alerta()}`;
+const falta=t=>new Date(`${hoy()}T${t.hora.slice(0,5)}:00-03:00`)-Date.now();
+const porVencer=t=>t.estado!=='ocupado'&&falta(t)>0&&falta(t)<=36e5;
+const linkWa=t=>wa(t.whatsapp,`Hola ${t.comercio}, soy ${perf?perf.nombre:'de Gooeco'}. Quiero el turno de hoy ${t.hora} (${t.servicio}) por ${plata(t.precio_final)}. ¿Sigue libre?`);
+const datos=t=>`<b>Se liberó este horario</b><div>${esc(t.servicio)}</div><small>${esc(t.comercio)}, ${esc(t.barrio)}</small><div><s>${plata(t.precio_habitual)}</s> <span class="price">${plata(t.precio_final)}</span></div>`;
+let cola=[],actual=null,vistos=new Set();try{vistos=new Set(JSON.parse(sessionStorage.vistos||'[]'))}catch(e){}
+function cartel(html,ms,clase){const el=document.createElement('div');el.className='toast '+clase;
+el.innerHTML=`${html}<button class="x" aria-label="Cerrar">×</button><i style="animation-duration:${ms}ms"></i>`;
+let t;el.cerrar=()=>{if(el.ido)return;el.ido=true;clearTimeout(t);el.classList.add('fuera');setTimeout(()=>{el.remove();if(actual===el){actual=null;siguiente()}},250)};
+el.querySelector('.x').onclick=el.cerrar;t=setTimeout(el.cerrar,ms);$('#toasts')[clase==='ok'?'append':'prepend'](el);return el}
+const listo=t=>cartel(esc(t),4000,'ok');
+function siguiente(){if(actual)return;let t;while((t=cola.shift())&&!porVencer(t));if(!t)return;
+vistos.add(t.turno_id);try{sessionStorage.vistos=JSON.stringify([...vistos])}catch(e){}
+actual=cartel(`<div class="pronto">Está por vencer: hoy a las ${esc(t.hora)}</div>${datos(t)}<a class="b p" target="_blank" rel="noopener" href="${esc(linkWa(t))}" onclick="contacto('${esc(t.turno_id)}')">Lo quiero</a>`,Math.min(3e5,falta(t)),'vence');actual.id_turno=t.turno_id}
+async function revisar(){if(document.hidden)return;try{const l=await q(db.rpc('agenda_hoy',{p_rubro:null,p_barrio:null,p_mas_5km:false}));
+const libres=l.filter(porVencer).sort((a,b)=>falta(a)-falta(b));
+cola=libres.filter(t=>!vistos.has(t.turno_id));
+if(actual&&!libres.some(t=>t.turno_id===actual.id_turno))actual.cerrar();siguiente()}catch(e){console.error(e)}}
+const animar=()=>{const m=$('#m');m.classList.remove('in');void m.offsetWidth;m.classList.add('in');setTimeout(()=>m.classList.remove('in'),500)};
 const V={
 async agenda(){const l=await q(db.rpc('agenda_hoy',{p_rubro:rubro||null,p_barrio:barrio||null,p_mas_5km:lejos}));
 window.lista=l;
@@ -82,7 +123,7 @@ return `<div class="tabs">${[{id:'',nombre:'Todos'},...R].map(r=>`<button aria-p
 <div>${cerca.map(c=>`<button class="${c.id==barrio?'p':''}" onclick="barrio=${c.id};draw()">${esc(c.nombre)}, ${String(c.km).replace('.',',')} km</button> `).join('')}</div>
 <select aria-label="Barrio" onchange="barrio=this.value;draw()"><option value="">Todos los barrios</option>${opts(B,barrio)}</select><label class="ck"><input type="checkbox" ${lejos?'checked':''} onchange="lejos=this.checked;draw()">Puedo ir hasta 5 km más lejos</label></div>
 <h1>Agenda de hoy</h1>${l.map(t=>t.estado==='ocupado'?`<div class="r"><time>${t.hora}</time><div>${esc(t.servicio)}, reservado</div></div>`:
-`<div class="r free"><time>${t.hora}</time><div>${rubro||Date.now()-new Date(t.creado_en)<36e5?'<div class="new">¡Agregado recientemente!</div>':''}<b>Se liberó este horario</b><div>${esc(t.servicio)}</div><small>${esc(t.comercio)}, ${esc(t.barrio)}</small><div><s>${plata(t.precio_habitual)}</s> <span class="price">${plata(t.precio_final)}</span></div></div><a class="b p" target="_blank" rel="noopener" href="${esc(wa(t.whatsapp,`Hola ${t.comercio}, soy ${perf?perf.nombre:'de Gooeco'}. Quiero el turno de hoy ${t.hora} (${t.servicio}) por ${plata(t.precio_final)}. ¿Sigue libre?`))}" onclick="contacto('${t.turno_id}')">Lo quiero</a></div>`).join('')||'<p>Todavía no hay horarios libres con ese filtro.</p>'}
+`<div class="r free"><time>${t.hora}</time><div>${porVencer(t)?'<div class="pronto">Vence pronto</div>':''}${rubro||Date.now()-new Date(t.creado_en)<36e5?'<div class="new">¡Agregado recientemente!</div>':''}<b>Se liberó este horario</b><div>${esc(t.servicio)}</div><small>${esc(t.comercio)}, ${esc(t.barrio)}</small><div><s>${plata(t.precio_habitual)}</s> <span class="price">${plata(t.precio_final)}</span></div></div><a class="b p" target="_blank" rel="noopener" href="${esc(wa(t.whatsapp,`Hola ${t.comercio}, soy ${perf?perf.nombre:'de Gooeco'}. Quiero el turno de hoy ${t.hora} (${t.servicio}) por ${plata(t.precio_final)}. ¿Sigue libre?`))}" onclick="contacto('${t.turno_id}')">Lo quiero</a></div>`).join('')||'<p>Todavía no hay horarios libres con ese filtro.</p>'}
 <button class="full" onclick="go('pedir')">Pedir un turno a mi medida</button>`},
 async pedir(){if(!user)return login('Pedí tu turno');if(!perf)return V.perfil('Cargá tus datos para que el comercio pueda contactarte.');
 return `<h1>Pedí tu turno para hoy</h1><form onsubmit="enviar(event,pedir)"><label>Necesito esto:<textarea name="detalle" rows="3" maxlength="500" placeholder="Escribí lo que necesitás"></textarea></label><label>Servicio<select name="s">${servicios()}</select></label><div class="two">${field('de','Puedo desde','','time')}${field('a','Hasta','','time')}</div>${field('max','Pago como máximo ($)','','number','required min="1"')}${barrios(barrio)}<label class="ck"><input type="checkbox" name="lejos">Puedo ir hasta 5 km más lejos</label>${alerta()}<button class="p full">Publicar pedido</button></form>`},
@@ -113,25 +154,25 @@ const NAV=[['agenda','Agenda','M5 5h14v15H5zM5 10h14M9 3v4M15 3v4'],['pedir','Pe
 async function draw(){const n=++turno;
 $('#nav').innerHTML=NAV.map(([k,t,d])=>`<button aria-pressed="${v===k}" onclick="go('${k}')">${ic(d)}${t}</button>`).join('');
 try{const h=await V[v]();if(n===turno)$('#m').innerHTML=h}catch(e){if(n===turno){$('#m').innerHTML='';fail(e)}}}
-function go(x){v=x;msg='';editar=false;try{sessionStorage.v=x}catch(e){}draw();scrollTo(0,0)}
+function go(x){v=x;msg='';editar=false;try{sessionStorage.v=x}catch(e){}draw().then(animar);scrollTo(0,0)}
 const entrar=async()=>{try{await q(db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}}))}catch(e){fail(e)}};
 const salir=async()=>{await db.auth.signOut();user=perf=biz=null;go('agenda')};
-function contacto(id){if(!user||perf)db.from('contactos').insert({turno_id:id}).then(()=>{})}
-async function enviar(e,fn){e.preventDefault();const form=e.target,btn=form.querySelector('button.p'),f=Object.fromEntries(new FormData(form));btn.disabled=true;try{await fn(f,form)}catch(x){fail(x)}btn.disabled=false}
+function contacto(id){listo('Abriendo WhatsApp…');if(!user||perf)db.from('contactos').insert({turno_id:id}).then(()=>{})}
+async function enviar(e,fn){e.preventDefault();const form=e.target,btn=form.querySelector('button.p'),f=Object.fromEntries(new FormData(form));btn.disabled=true;btn.setAttribute('aria-busy','true');try{await fn(f,form)}catch(x){fail(x)}btn.disabled=false;btn.removeAttribute('aria-busy')}
 const aviso=t=>{$('[role=alert]').textContent=t};
 const badTel='Revisá el celular: son 10 dígitos, sin 0 ni 15.';
 const subir=async(f,max,sq)=>{if(!f||!f.size)return null;const i=await createImageBitmap(f),m=Math.min(i.width,i.height),sw=sq?m:i.width,sh=sq?m:i.height,k=Math.min(1,max/sw),c=document.createElement('canvas');c.width=sw*k;c.height=sh*k;c.getContext('2d').drawImage(i,(i.width-sw)/2,(i.height-sh)/2,sw,sh,0,0,c.width,c.height);
 const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.8)),path=`${user.id}/${crypto.randomUUID()}.jpg`,s=db.storage.from('imagenes');await q(s.upload(path,blob,{contentType:'image/jpeg'}));return s.getPublicUrl(path).data.publicUrl};
 async function guardarPerfil(f){const celular=tel(f.cel);if(!celular)return aviso(badTel);const foto=await subir(f.foto,300,true);
-perf=await q(db.from('perfiles').upsert({id:user.id,nombre:f.nombre,apellido:f.apellido,celular,foto_url:foto||perf?.foto_url||user.user_metadata?.avatar_url}).select().single());msg='Perfil guardado.';await draw();msg=''}
+perf=await q(db.from('perfiles').upsert({id:user.id,nombre:f.nombre,apellido:f.apellido,celular,foto_url:foto||perf?.foto_url||user.user_metadata?.avatar_url}).select().single());await draw();listo('¡Tu perfil fue guardado!')}
 async function guardarNegocio(f){const whatsapp=tel(f.cel);if(!whatsapp)return aviso(badTel);
 const d={nombre:f.n,barrio_id:+f.z,whatsapp},l=await subir(f.logo,300,true),p=await subir(f.portada,900);if(l)d.logo_url=l;if(p)d.portada_url=p;
-const t=db.from('comercios');biz=await q((biz?t.update(d).eq('id',biz.id):t.insert(d)).select().single());go('negocio')}
+const t=db.from('comercios');biz=await q((biz?t.update(d).eq('id',biz.id):t.insert(d)).select().single());go('negocio');listo('¡Tu negocio fue guardado!')}
 async function publicar(f){const inicio=`${hoy()}T${f.h}:00-03:00`;if(f.v&&new Date(inicio)<new Date())return aviso('Ese horario ya pasó.');
-await q(db.from('turnos').insert({comercio_id:biz.id,servicio_id:+f.s,inicio,precio_habitual:f.v?+f.v:null,estado:f.v?'libre':'ocupado'}));draw()}
-async function concretar(id){try{await q(db.from('turnos').update({estado:'concretado'}).eq('id',id));draw()}catch(e){fail(e)}}
+await q(db.from('turnos').insert({comercio_id:biz.id,servicio_id:+f.s,inicio,precio_habitual:f.v?+f.v:null,estado:f.v?'libre':'ocupado'}));listo(f.v?'¡Tu turno fue cargado!':'¡Tu horario reservado fue cargado!');draw();revisar()}
+async function concretar(id){try{await q(db.from('turnos').update({estado:'concretado'}).eq('id',id));listo('¡Turno marcado como concretado!');draw()}catch(e){fail(e)}}
 async function pedir(f,form){if(f.de>=f.a)return aviso('La hora final tiene que ser posterior a la inicial.');
-await q(db.from('pedidos').insert({servicio_id:+f.s,barrio_id:+f.z,acepta_5km:!!f.lejos,desde:f.de,hasta:f.a,precio_max:+f.max,detalle:f.detalle.trim()||null}));form.reset();aviso('Pedido publicado.')}
+await q(db.from('pedidos').insert({servicio_id:+f.s,barrio_id:+f.z,acepta_5km:!!f.lejos,desde:f.de,hasta:f.a,precio_max:+f.max,detalle:f.detalle.trim()||null}));form.reset();listo('¡Tu pedido fue publicado!')}
 function gps(){const fin=t=>{gpsMsg=t;if(v==='agenda')draw()},no='No pudimos usar el GPS. Elegí el barrio de la lista.';
 if(!navigator.geolocation)return fin(no);
 navigator.geolocation.getCurrentPosition(async p=>{try{cerca=await q(db.rpc('barrios_cercanos',{p_lat:p.coords.latitude,p_lng:p.coords.longitude}));if(cerca.length&&!barrio)barrio=cerca[0].id;fin(cerca.length?'':'No hay barrios de Gooeco cerca tuyo.')}catch(e){fin(no)}},()=>fin(no),{timeout:8000})}
@@ -140,7 +181,7 @@ async function cargarUsuario(s){user=s?.user||null;perf=biz=null;if(user)[perf,b
 [B,R,S]=await Promise.all(['barrios','rubros','servicios'].map(t=>q(db.from(t).select('*').order('id'))));
 await cargarUsuario((await db.auth.getSession()).data.session);
 try{v=sessionStorage.v||v}catch(e){}
-await draw();gps()}catch(e){fail(e)}})();
+await draw();animar();gps();revisar();setInterval(revisar,6e4);document.addEventListener('visibilitychange',revisar)}catch(e){fail(e)}})();
 </script>
 </body>
 </html>
