@@ -106,7 +106,7 @@ function cartel(html,ms,clase){const el=document.createElement('div');el.classNa
 el.innerHTML=`${html}<button class="x" aria-label="Cerrar">×</button><i style="animation-duration:${ms}ms"></i>`;
 let t;el.cerrar=()=>{if(el.ido)return;el.ido=true;clearTimeout(t);el.classList.add('fuera');setTimeout(()=>{el.remove();if(actual===el){actual=null;siguiente()}},250)};
 el.querySelector('.x').onclick=el.cerrar;t=setTimeout(el.cerrar,ms);$('#toasts')[clase==='ok'?'append':'prepend'](el);return el}
-const listo=t=>cartel(esc(t),4000,'ok');
+const listo=t=>cartel(esc(t),2000,'ok');
 function siguiente(){if(actual)return;let t;while((t=cola.shift())&&!porVencer(t));if(!t)return;
 vistos.add(t.turno_id);try{sessionStorage.vistos=JSON.stringify([...vistos])}catch(e){}
 actual=cartel(`<div class="pronto">Está por vencer: hoy a las ${esc(t.hora)}</div>${datos(t)}<a class="b p" target="_blank" rel="noopener" href="${esc(linkWa(t))}" onclick="contacto('${esc(t.turno_id)}')">Lo quiero</a>`,Math.min(3e5,falta(t)),'vence');actual.id_turno=t.turno_id}
