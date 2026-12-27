@@ -97,6 +97,10 @@ nav svg{stroke-width:1.8;width:22px;height:22px}
 .carrusel:hover .pista,.carrusel:active .pista,.carrusel:focus-within .pista{animation-play-state:paused}
 .pista button{flex:none;width:52px;height:52px;min-height:0;padding:0;margin-right:8px;border-radius:12px;border:1px solid var(--l);background:var(--s) center/cover;color:var(--c);font-size:20px;font-weight:800}
 .pista.quieta{animation:none;width:auto;flex-wrap:wrap;row-gap:8px}
+.pista button.ultimo{border:2px solid var(--c);animation:titila 1.2s ease-in-out infinite}
+@keyframes titila{50%{opacity:.35}}
+textarea::placeholder{font-size:13px}
+@media(prefers-reduced-motion:reduce){.pista button.ultimo{animation:none}}
 @keyframes corre{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.carrusel{overflow-x:auto}.pista{animation:none}}
 #ficha{max-height:88vh;overflow-y:auto;padding:0}#ficha .cuerpo{padding:0 12px 12px}
@@ -132,7 +136,7 @@ let B=[],R=[],S=[],user=null,perf=null,biz=null,v='agenda',rubro='',barrio='',le
 const q=async p=>{const {data,error}=await p;if(error)throw error;return data};
 const fail=e=>{console.error(e);const t=e.code==='23505'?'Ese horario ya está cargado.':'No se pudo completar. Revisá la conexión y probá de nuevo.',a=$('[role=alert]');if(a)a.textContent=t;else $('#m').innerHTML=`<p class="msg">${t}</p>`};
 const opts=(a,sel)=>a.map(x=>`<option value="${x.id}" ${x.id==sel?'selected':''}>${esc(x.nombre)}</option>`).join('');
-const servicios=()=>R.map(r=>`<optgroup label="${esc(r.nombre)}">${opts(S.filter(s=>s.rubro_id===r.id))}</optgroup>`).join('');
+const servicios=()=>R.map(r=>`<optgroup label="${esc(r.nombre)}">${opts(S.filter(s=>s.rubro_id===r.id&&!s.nombre.startsWith('Turno de ')))}</optgroup>`).join('');
 const field=(n,l,val='',t='text',x='required')=>`<label>${l}<input name="${n}" type="${t}" value="${esc(val)}" ${x}></label>`;
 const img=(n,l)=>`<label>${l}<input name="${n}" type="file" accept="image/*"></label>`;
 const bg=u=>u?`style="background-image:url('${esc(encodeURI(u).replace(/'/g,'%27'))}')"`:'';
@@ -158,9 +162,9 @@ await cargarLugares(libres);cola=libres.filter(t=>!vistos.has(t.turno_id));
 if(actual&&!libres.some(t=>t.turno_id===actual.id_turno))actual.cerrar();siguiente()}catch(e){console.error(e)}}
 const animar=()=>{const m=$('#m');m.classList.remove('in');void m.offsetWidth;m.classList.add('in');setTimeout(()=>m.classList.remove('in'),500)};
 let lugares={},mapa=null,pin=null;
-async function cargarLugares(l){const ids=l.filter(t=>t.estado!=='ocupado').map(t=>t.turno_id);if(!ids.length)return;
-try{const ts=await q(db.from('turnos').select('id,comercio_id').in('id',ids)),cs=await q(db.from('comercios').select('id,direccion,lat,lng').in('id',[...new Set(ts.map(t=>t.comercio_id))]));
-ts.forEach(t=>{const c=cs.find(c=>c.id===t.comercio_id);if(c?.lat!=null&&c.lng!=null)lugares[t.id]=c;else delete lugares[t.id]})}catch(e){console.error(e)}}
+async function cargarLugares(l){const ids=l.map(t=>t.turno_id).filter(Boolean);if(!ids.length)return;
+try{const ts=await q(db.from('turnos').select('id,comercio_id,detalle').in('id',ids)),cs=await q(db.from('comercios').select('id,direccion,lat,lng').in('id',[...new Set(ts.map(t=>t.comercio_id))]));
+ts.forEach(t=>{if(t.detalle)l.filter(x=>x.turno_id===t.id).forEach(x=>x.servicio=t.detalle);const c=cs.find(c=>c.id===t.comercio_id);if(c?.lat!=null&&c.lng!=null)lugares[t.id]=c;else delete lugares[t.id]})}catch(e){console.error(e)}}
 const lugar=t=>lugares[t.turno_id]?`<button type="button" class="lugar" onclick="verMapa('${esc(t.turno_id)}')">${esc(lugares[t.turno_id].direccion||'Ver ubicación')}</button>`:'';
 function verMapa(id){const c=lugares[id];if(!c)return;const a=+c.lat,o=+c.lng,d=$('#ubicacion');
 d.innerHTML=`<b>${esc(c.direccion||'Ubicación')}</b><iframe title="Mapa" src="https://www.openstreetmap.org/export/embed.html?bbox=${o-.004},${a-.003},${o+.004},${a+.003}&layer=mapnik&marker=${a},${o}"></iframe><div class="two"><a class="b p" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${a},${o}">Cómo llegar</a><button type="button" onclick="this.closest('dialog').close()">Cerrar</button></div>`;d.showModal()}
@@ -179,7 +183,7 @@ let centros=[];
 async function cargarCentros(){try{centros=(await q(db.from('comercios').select('*'))).sort((a,b)=>String(b.creado_en||'').localeCompare(String(a.creado_en||'')))}catch(e){console.error(e)}}
 function carrusel(){if(!centros.length)return '';
 const mueve=centros.length>=7,veces=mueve?Math.ceil(8/centros.length):1,n=centros.length*veces,dur=n*2.5;
-const tira=copia=>Array.from({length:veces},(_,r)=>centros.map(c=>`<button type="button" ${bg(c.logo_url)} aria-label="${esc(c.nombre)}" title="${esc(c.nombre)}" ${copia||r?'tabindex="-1" aria-hidden="true"':''} onclick="verCentro('${esc(c.id)}')">${c.logo_url?'':esc(String(c.nombre||'?')[0].toUpperCase())}</button>`).join('')).join('');
+const tira=copia=>Array.from({length:veces},(_,r)=>centros.map(c=>`<button type="button" ${bg(c.logo_url)} aria-label="${esc(c.nombre)}" title="${esc(c.nombre)}" ${copia||r?'tabindex="-1" aria-hidden="true"':''} class="${!mueve&&c===centros[0]?'ultimo':''}" onclick="verCentro('${esc(c.id)}')">${c.logo_url?'':esc(String(c.nombre||'?')[0].toUpperCase())}</button>`).join('')).join('');
 return `<section class="carrusel"><h2>Nuevos comercios adheridos</h2><div class="pista${mueve?'':' quieta'}" style="animation-duration:${dur}s;animation-delay:-${(Date.now()/1000)%dur}s">${tira(false)}${mueve?tira(true):''}</div></section>`}
 async function verCentro(id){const c=centros.find(x=>String(x.id)===id),d=$('#ficha');if(!c)return;
 const hayMapa=c.lat!=null&&c.lng!=null,a=+c.lat,o=+c.lng,barrioN=B.find(b=>b.id===c.barrio_id)?.nombre||'';
@@ -219,8 +223,8 @@ const [e,mine,asks]=await Promise.all([q(db.rpc('estadisticas_comercio',{p_comer
 const s=e[0];
 return `<div class="portada"><div class="cover" ${bg(biz.portada_url)}></div><button class="editar" onclick="editar=true;draw()">${ic('M4 20h4L19 9l-4-4L4 16zM13 7l4 4')}Editar perfil</button></div><div class="head"><div class="logo" ${bg(biz.logo_url)}></div><div><b>${esc(biz.nombre)}</b><br><small>${esc(B.find(b=>b.id===biz.barrio_id)?.nombre)}</small></div></div>
 <div class="card stats"><div><b>${s.ofrecidos}</b><small>Turnos de último minuto ofrecidos</small></div><div><b>${s.concretados}</b><small>Turnos concretados</small></div><div><b>${s.disponibilidad_optimizada}%</b><small>Disponibilidad optimizada con Gooeco</small></div></div>
-<form class="card" onsubmit="enviar(event,publicar)"><b>Cargar un horario de hoy</b><label>Servicio<select name="s">${servicios()}</select></label><div class="two">${field('h','Hora','','time')}${field('v','Precio habitual ($)','','number','min="1"')}</div><small>Sin precio se muestra como reservado.</small>${alerta()}<button class="p full">Publicar (libres con 30% menos)</button></form>
-${mine.map(t=>`<div class="r"><time>${hora(t.inicio)}</time><div>${esc(S.find(x=>x.id===t.servicio_id)?.nombre)}</div>${t.estado==='libre'?`<button onclick="concretar('${t.id}')">Marcar concretado</button>`:t.estado}</div>`).join('')}
+<form class="card" onsubmit="enviar(event,publicar)"><b>Cargar un horario de hoy</b><label>Detalle del turno<textarea name="detalle" rows="2" maxlength="120" required placeholder="Especificá de qué se trata el turno: ej. turno de nutrición para gente obesa"></textarea></label><label>Categoría<select name="r" required>${opts(R)}</select></label><div class="two">${field('h','Hora','','time')}${field('v','Precio habitual ($)','','number','min="1"')}</div><small>Sin precio se muestra como reservado.</small>${alerta()}<button class="p full">Publicar (libres con 30% menos)</button></form>
+${mine.map(t=>`<div class="r"><time>${hora(t.inicio)}</time><div>${esc(t.detalle||S.find(x=>x.id===t.servicio_id)?.nombre)}</div>${t.estado==='libre'?`<button onclick="concretar('${t.id}')">Marcar concretado</button>`:t.estado}</div>`).join('')}
 <h1>Personas buscando turno</h1>${biz.verificado?asks.map(a=>`<div class="r free"><div><b>${esc(a.nombre+' '+a.apellido)}</b><div>${esc(a.servicio)}, de ${a.desde.slice(0,5)} a ${a.hasta.slice(0,5)}</div><small>Hasta ${plata(a.precio_max)}, ${esc(a.barrio)}</small></div><a class="b p" target="_blank" rel="noopener" href="${esc(wa(a.celular,`Hola ${a.nombre}, soy de ${biz.nombre}. Vi tu pedido en Gooeco.`))}">Contactar</a></div>`).join('')||'<p>Todavía no hay pedidos cerca.</p>':'<p>Vas a ver los pedidos cuando verifiquemos tu negocio.</p>'}`}};
 const NAV=[['agenda','Turnos','M8 5h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4zM4.5 10h15M8.5 3v4M15.5 3v4'],['pedir','Pedir turno','M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM16.2 16.2 20 20'],['negocio','Mi negocio','M5 11v6a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-6M5.6 5.5C6 4.6 6.800 4 7.8 4h8.4c1 0 1.800.6 2.2 1.5L20 9a2.7 2.7 0 0 1-5.300.5 2.8 2.8 0 0 1-5.4 0A2.7 2.7 0 0 1 4 9zM10 20v-3a2 2 0 0 1 4 0v3'],['stats','Estadísticas','M6 19v-6M12 19V5M18 19v-9'],['perfil','Perfil','M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM5 20c0-3.300 3.100-5 7-5s7 1.700 7 5']];
 async function draw(){const n=++turno;
@@ -242,8 +246,9 @@ async function guardarNegocio(f){const whatsapp=tel(f.cel);if(!whatsapp)return a
 const direccion=f.direccion.trim();if(direccion&&!f.lat)return aviso('Tocá "Buscar en el mapa" o marcá el lugar en el mapa.');
 const d={nombre:f.n,barrio_id:+f.z,whatsapp,direccion:direccion||null,lat:f.lat?+f.lat:null,lng:f.lng?+f.lng:null},l=await subir(f.logo,300,true),p=await subir(f.portada,900);if(l)d.logo_url=l;if(p)d.portada_url=p;
 const t=db.from('comercios');biz=await q((biz?t.update(d).eq('id',biz.id):t.insert(d)).select().single());go('negocio');listo('¡Tu negocio fue guardado!')}
-async function publicar(f){const inicio=`${hoy()}T${f.h}:00-03:00`;if(f.v&&new Date(inicio)<new Date())return aviso('Ese horario ya pasó.');
-await q(db.from('turnos').insert({comercio_id:biz.id,servicio_id:+f.s,inicio,precio_habitual:f.v?+f.v:null,estado:f.v?'libre':'ocupado'}));listo(f.v?'¡Tu turno fue cargado!':'¡Tu horario reservado fue cargado!');draw();revisar()}
+async function publicar(f){const detalle=f.detalle.trim();if(!detalle)return aviso('Contá de qué se trata el turno.');
+const gen=S.find(x=>x.rubro_id==f.r&&x.nombre.startsWith('Turno de '));if(!gen)return aviso('Falta configurar esa categoría en la base.');const inicio=`${hoy()}T${f.h}:00-03:00`;if(f.v&&new Date(inicio)<new Date())return aviso('Ese horario ya pasó.');
+await q(db.from('turnos').insert({comercio_id:biz.id,servicio_id:gen.id,detalle,inicio,precio_habitual:f.v?+f.v:null,estado:f.v?'libre':'ocupado'}));listo(f.v?'¡Tu turno fue cargado!':'¡Tu horario reservado fue cargado!');draw();revisar()}
 async function concretar(id){try{await q(db.from('turnos').update({estado:'concretado'}).eq('id',id));listo('¡Turno marcado como concretado!');draw()}catch(e){fail(e)}}
 async function pedir(f,form){if(f.de>=f.a)return aviso('La hora final tiene que ser posterior a la inicial.');
 await q(db.from('pedidos').insert({servicio_id:+f.s,barrio_id:+f.z,acepta_5km:!!f.lejos,desde:f.de,hasta:f.a,precio_max:+f.max,detalle:f.detalle.trim()||null}));form.reset();listo('¡Tu pedido fue publicado!')}
