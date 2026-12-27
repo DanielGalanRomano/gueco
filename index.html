@@ -90,7 +90,7 @@ nav{background:var(--c);border-top:0;border-radius:18px 18px 0 0;padding-top:3px
 nav button,nav [aria-pressed=true]{color:#fff}
 nav button{opacity:.72}nav [aria-pressed=true]{opacity:1;font-weight:800}
 nav button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
-nav svg{stroke-width:1.8;width:22px;height:22px}
+nav svg,.tabs svg{stroke-width:1.8;width:22px;height:22px}
 .carrusel{overflow:hidden;padding:10px 0 2px}
 .carrusel h2{font-size:11px;color:var(--m);font-weight:600;margin:0 0 6px}
 .pista{display:flex;width:max-content;animation:corre linear infinite}
@@ -136,10 +136,13 @@ const plata=x=>'$'+Math.round(x).toLocaleString('es-AR');
 const tel=x=>{const d=String(x).replace(/\D/g,'').replace(/^54/,'').replace(/^9/,'').replace(/^0/,'');return d.length===10?d:''};
 const wa=(n,t)=>`https://wa.me/549${n}?text=${encodeURIComponent(t)}`;
 const ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const I={Todos:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
-'Peluquería':'M8.5 8.5 20 19M8.5 15.5 20 5M6 4a3 3 0 1 0 .1 0M6 14a3 3 0 1 0 .1 0',
-'Estética':'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z',Masajes:'M5 19c0-8 5-13 14-14 0 9-5 14-14 14zM5 19l8-8',
-'Uñas':'M9 10V6a3 3 0 0 1 6 0v4zM8 10h8v11H8z',Salud:'M12 20C-3 11 6 0 12 7c6-7 15 4 0 13z','Psicología':'M4 5h16v11H10l-5 4v-4H4z'};
+const I={Todos:'M6 4h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM16 4h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM6 14h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2zM16 14h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2z',
+'Peluquería':'M6.5 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM6.5 14a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM8.7 9.1 20 18M8.7 14.9 20 6',
+'Estética':'M11 4c.8 4.5 2.5 6.2 7 7-4.5.8-6.2 2.5-7 7-.8-4.5-2.5-6.2-7-7 4.5-.8 6.2-2.5 7-7zM19 3v4M17 5h4',
+Masajes:'M12 5c2.3 2.2 3.5 4.7 3.5 7.3S14.3 17 12 19c-2.3-2-3.5-4.1-3.5-6.7S9.700 7.2 12 5zM12 19c-5 0-8-3-8.5-8 2.3-.2 4 .4 5.2 1.5M12 19c5 0 8-3 8.5-8-2.3-.2-4 .4-5.2 1.5',
+'Uñas':'M10 10V5a2 2 0 0 1 4 0v5M9 10h6a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3z',
+Salud:'M12 20s-8-4.8-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6.2-8 11-8 11z',
+'Psicología':'M8 4h8a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4h-5l-5 4v-4.5A4 4 0 0 1 4 13V8a4 4 0 0 1 4-4zM8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01'};
 const hoy=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Argentina/Buenos_Aires'});
 const hora=d=>new Date(d).toLocaleTimeString('es-AR',{timeZone:'America/Argentina/Buenos_Aires',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 let B=[],R=[],S=[],user=null,perf=null,biz=null,v='agenda',rubro='',barrio='',lejos=false,cerca=[],gpsMsg='',msg='',turno=0,editar=false;
