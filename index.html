@@ -91,6 +91,17 @@ nav button,nav [aria-pressed=true]{color:#fff}
 nav button{opacity:.72}nav [aria-pressed=true]{opacity:1;font-weight:800}
 nav button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
 nav svg{stroke-width:1.8;width:22px;height:22px}
+.carrusel{overflow:hidden;padding:10px 0 2px}
+.carrusel h2{font-size:11px;color:var(--m);font-weight:600;margin:0 0 6px}
+.pista{display:flex;width:max-content;animation:corre linear infinite}
+.carrusel:hover .pista,.carrusel:active .pista,.carrusel:focus-within .pista{animation-play-state:paused}
+.pista button{flex:none;width:52px;height:52px;min-height:0;padding:0;margin-right:8px;border-radius:12px;border:1px solid var(--l);background:var(--s) center/cover;color:var(--c);font-size:20px;font-weight:800}
+@keyframes corre{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.carrusel{overflow-x:auto}.pista{animation:none}}
+#ficha{max-height:88vh;overflow-y:auto;padding:0}#ficha .cuerpo{padding:0 12px 12px}
+#ficha .cover{border-radius:0;height:110px}#ficha iframe{height:180px}
+#ficha .x{position:absolute;top:8px;right:8px;width:32px;padding:0;border-radius:50%;font-size:20px;z-index:2;box-shadow:0 2px 8px #0004}
+#ficha .head{margin-left:0}
 </style>
 </head>
 <body>
@@ -98,6 +109,7 @@ nav svg{stroke-width:1.8;width:22px;height:22px}
 <nav id="nav"></nav>
 <div id="toasts" aria-live="polite"></div>
 <dialog id="ubicacion"></dialog>
+<dialog id="ficha" onclick="if(event.target===this)this.close()"></dialog>
 <aside id="instalar" aria-label="Instalar Gooeco" hidden></aside>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -162,10 +174,23 @@ async function buscarDir(btn){const f=btn.closest('form'),d=f.direccion.value.tr
 try{const barrioN=B.find(b=>b.id==f.z.value)?.nombre||'';let r=[];
 for(const x of [`${d}, ${barrioN}, Argentina`,`${d}, Argentina`]){r=await (await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ar&q='+encodeURIComponent(x))).json();if(r.length)break}
 if(r.length){marcar(+r[0].lat,+r[0].lon,true);aviso('Revisá el punto. Si no está bien, tocá el mapa en el lugar exacto.')}else aviso('No encontramos esa dirección. Tocá el mapa para marcar el lugar.')}catch(e){aviso('No se pudo buscar. Tocá el mapa para marcar el lugar.')}btn.disabled=false}
+let centros=[];
+async function cargarCentros(){try{centros=(await q(db.from('comercios').select('*'))).sort((a,b)=>String(b.creado_en||'').localeCompare(String(a.creado_en||'')))}catch(e){console.error(e)}}
+function carrusel(){if(!centros.length)return '';
+const veces=Math.ceil(8/centros.length),n=centros.length*veces,dur=n*2.5;
+const tira=copia=>Array.from({length:veces},(_,r)=>centros.map(c=>`<button type="button" ${bg(c.logo_url)} aria-label="${esc(c.nombre)}" title="${esc(c.nombre)}" ${copia||r?'tabindex="-1" aria-hidden="true"':''} onclick="verCentro('${esc(c.id)}')">${c.logo_url?'':esc(String(c.nombre||'?')[0].toUpperCase())}</button>`).join('')).join('');
+return `<section class="carrusel"><h2>Nuevos comercios adheridos</h2><div class="pista" style="animation-duration:${dur}s;animation-delay:-${(Date.now()/1000)%dur}s">${tira(false)}${tira(true)}</div></section>`}
+async function verCentro(id){const c=centros.find(x=>String(x.id)===id),d=$('#ficha');if(!c)return;
+const hayMapa=c.lat!=null&&c.lng!=null,a=+c.lat,o=+c.lng,barrioN=B.find(b=>b.id===c.barrio_id)?.nombre||'';
+d.innerHTML=`<button type="button" class="x" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button><div class="cover" ${bg(c.portada_url)}></div><div class="cuerpo"><div class="head"><div class="logo" ${bg(c.logo_url)}></div><div><b>${esc(c.nombre)}</b><br><small>${esc(barrioN)}</small></div></div><div class="card stats" data-stats="${esc(c.id)}"><small style="grid-column:1/-1">Cargando estadísticas…</small></div>${c.direccion?`<b>${esc(c.direccion)}</b>`:''}${hayMapa?`<iframe title="Mapa" src="https://www.openstreetmap.org/export/embed.html?bbox=${o-.004},${a-.003},${o+.004},${a+.003}&layer=mapnik&marker=${a},${o}"></iframe><a class="b p full" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${a},${o}">Cómo llegar</a>`:'<p><small>Este comercio todavía no cargó su ubicación.</small></p>'}</div>`;
+d.showModal();d.scrollTop=0;
+let h;try{const x=(await q(db.rpc('estadisticas_comercio',{p_comercio:c.id})))[0];h=`<div><b>${+x.ofrecidos}</b><small>Turnos ofrecidos</small></div><div><b>${+x.concretados}</b><small>Turnos concretados</small></div><div><b>${+x.disponibilidad_optimizada}%</b><small>Disponibilidad optimizada</small></div>`}catch(e){console.error(e);h='<small style="grid-column:1/-1">Estadísticas no disponibles.</small>'}
+const caja=d.querySelector('[data-stats]');if(caja&&caja.dataset.stats===String(c.id))caja.innerHTML=h}
 const V={
 async agenda(){const l=await q(db.rpc('agenda_hoy',{p_rubro:rubro||null,p_barrio:barrio||null,p_mas_5km:lejos}));
-window.lista=l;await cargarLugares(l);
+window.lista=l;await cargarCentros();await cargarLugares(l);
 return `<div class="tabs">${[{id:'',nombre:'Todos'},...R].map(r=>`<button aria-pressed="${r.id==rubro}" onclick="rubro='${r.id}';draw()">${ic(I[r.nombre]||I.Todos)}${esc(r.nombre)}</button>`).join('')}</div>
+${carrusel()}
 <div class="f"><button class="b" style="gap:6px" onclick="gps()">${ic('M12 21s-7-6-7-12a7 7 0 0 1 14 0c0 6-7 12-7 12zM12 7a2 2 0 1 0 .1 0')}Usar mi ubicación</button> <small role="status">${gpsMsg}</small>
 <div class="cerca">${cerca.slice(0,2).map(c=>`<button class="${c.id==barrio?'p':''}" onclick="barrio=${c.id};draw()">${esc(c.nombre)}<span>${String(c.km).replace('.',',')} km</span></button>`).join('')}
 <select aria-label="Barrio" onchange="barrio=this.value;draw()"><option value="">Todos los barrios</option>${opts(B,barrio)}</select></div><label class="ck"><input type="checkbox" ${lejos?'checked':''} onchange="lejos=this.checked;draw()">Puedo ir hasta 5 km más lejos</label></div>
