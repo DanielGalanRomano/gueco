@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gooeco</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gooeco">
 <meta name="claude:search" content="Gooeco es un prototipo de app de turnos de último minuto para peluquerías, estética y masajes. Se ve la agenda del día, se filtra por rubro y barrio y se contacta por WhatsApp. Estilo Airbnb en azul.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
 <style>
@@ -35,6 +42,7 @@ s{color:var(--m);font-size:11px}.price{font-size:16px;font-weight:800}
 .card{border:1px solid var(--l);border-radius:12px;padding:12px;margin-bottom:10px}
 .cover{height:100px;border-radius:12px;background:var(--s) center/cover}
 .logo{width:56px;height:56px;border-radius:10px;background:var(--c) center/cover;color:var(--on);display:grid;place-items:center;font-size:22px;font-weight:800;border:2px solid var(--bg);flex:none}
+.portada{position:relative}.editar{position:absolute;top:8px;right:8px;display:flex;align-items:center;gap:5px;border-radius:99px;box-shadow:0 2px 8px #1c203040}.editar svg{width:14px;height:14px}
 .head{display:flex;gap:10px;align-items:end;margin:-24px 0 8px 10px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px}.stats b{display:block;font-size:18px;color:var(--c)}
 .full{width:100%}.msg{color:var(--c);font-weight:600}
@@ -66,12 +74,16 @@ button[aria-busy]::after{content:"";display:inline-block;width:10px;height:10px;
 @keyframes gira{to{transform:rotate(360deg)}}
 @keyframes late{50%{opacity:.25}}
 @media(prefers-reduced-motion:reduce){.in>*,nav svg,.pronto::before,.toast,button{animation:none!important;transition:none!important}}
+#instalar{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 62px);max-width:390px;margin:auto;z-index:15;background:var(--bg);border:1.5px solid var(--c);border-radius:14px;box-shadow:0 8px 24px #1c203033;padding:12px;animation:sube .35s both}
+#instalar[hidden]{display:none}#instalar .fila{display:flex;gap:10px;align-items:center}#instalar img{width:40px;height:40px;border-radius:10px}#instalar .fila div{flex:1;min-width:0}
+#instalar ol{margin:10px 0 0;padding-left:20px}#instalar li{margin-bottom:6px}#instalar li svg{width:16px;height:16px;vertical-align:-3px;color:var(--c)}
 </style>
 </head>
 <body>
 <div id="app"><header><img src="logo.png" alt="Gooeco" style="display:block;height:30px;width:auto"><div>Aprovechá el día, aprovechá el precio.</div></header><main id="m"></main></div>
 <nav id="nav"></nav>
 <div id="toasts" aria-live="polite"></div>
+<aside id="instalar" aria-label="Instalar Gooeco" hidden></aside>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const db=window.supabase&&supabase.createClient('https://ihnahjzoccufuzmoybif.supabase.co','sb_publishable_L7gmHZ-2VnVUaJ33p8ENRw_DhJCV5F_');
@@ -145,12 +157,11 @@ async negocio(){if(!user)return login('Sumá tu negocio');
 if(!biz||editar){const b=biz||{};return `<h1>Perfil del negocio</h1><form onsubmit="enviar(event,guardarNegocio)">${img('logo','Logo (cuadrado)')}${img('portada','Foto de portada')}${field('n','Nombre del negocio',b.nombre)}${barrios(b.barrio_id)}${field('cel','Contacto: celular con WhatsApp',b.whatsapp,'tel')}${alerta()}<button class="p full">Guardar negocio</button></form>`}
 const [e,mine,asks]=await Promise.all([q(db.rpc('estadisticas_comercio',{p_comercio:biz.id})),q(db.from('turnos').select('*').eq('comercio_id',biz.id).gte('inicio',hoy()+'T00:00:00-03:00').order('inicio')),q(db.rpc('pedidos_cercanos'))]);
 const s=e[0];
-return `<div class="cover" ${bg(biz.portada_url)}></div><div class="head"><div class="logo" ${bg(biz.logo_url)}></div><div><b>${esc(biz.nombre)}</b><br><small>${esc(B.find(b=>b.id===biz.barrio_id)?.nombre)}</small></div></div>
+return `<div class="portada"><div class="cover" ${bg(biz.portada_url)}></div><button class="editar" onclick="editar=true;draw()">${ic('M4 20h4L19 9l-4-4L4 16zM13 7l4 4')}Editar perfil</button></div><div class="head"><div class="logo" ${bg(biz.logo_url)}></div><div><b>${esc(biz.nombre)}</b><br><small>${esc(B.find(b=>b.id===biz.barrio_id)?.nombre)}</small></div></div>
 <div class="card stats"><div><b>${s.ofrecidos}</b><small>Turnos de último minuto ofrecidos</small></div><div><b>${s.concretados}</b><small>Turnos concretados</small></div><div><b>${s.disponibilidad_optimizada}%</b><small>Disponibilidad optimizada con Gooeco</small></div></div>
 <form class="card" onsubmit="enviar(event,publicar)"><b>Cargar un horario de hoy</b><label>Servicio<select name="s">${servicios()}</select></label><div class="two">${field('h','Hora','','time')}${field('v','Precio habitual ($)','','number','min="1"')}</div><small>Sin precio se muestra como reservado.</small>${alerta()}<button class="p full">Publicar (libres con 30% menos)</button></form>
 ${mine.map(t=>`<div class="r"><time>${hora(t.inicio)}</time><div>${esc(S.find(x=>x.id===t.servicio_id)?.nombre)}</div>${t.estado==='libre'?`<button onclick="concretar('${t.id}')">Marcar concretado</button>`:t.estado}</div>`).join('')}
-<h1>Personas buscando turno</h1>${biz.verificado?asks.map(a=>`<div class="r free"><div><b>${esc(a.nombre+' '+a.apellido)}</b><div>${esc(a.servicio)}, de ${a.desde.slice(0,5)} a ${a.hasta.slice(0,5)}</div><small>Hasta ${plata(a.precio_max)}, ${esc(a.barrio)}</small></div><a class="b p" target="_blank" rel="noopener" href="${esc(wa(a.celular,`Hola ${a.nombre}, soy de ${biz.nombre}. Vi tu pedido en Gooeco.`))}">Contactar</a></div>`).join('')||'<p>Todavía no hay pedidos cerca.</p>':'<p>Vas a ver los pedidos cuando verifiquemos tu negocio.</p>'}
-<button class="full" onclick="editar=true;draw()">Editar perfil</button>`}};
+<h1>Personas buscando turno</h1>${biz.verificado?asks.map(a=>`<div class="r free"><div><b>${esc(a.nombre+' '+a.apellido)}</b><div>${esc(a.servicio)}, de ${a.desde.slice(0,5)} a ${a.hasta.slice(0,5)}</div><small>Hasta ${plata(a.precio_max)}, ${esc(a.barrio)}</small></div><a class="b p" target="_blank" rel="noopener" href="${esc(wa(a.celular,`Hola ${a.nombre}, soy de ${biz.nombre}. Vi tu pedido en Gooeco.`))}">Contactar</a></div>`).join('')||'<p>Todavía no hay pedidos cerca.</p>':'<p>Vas a ver los pedidos cuando verifiquemos tu negocio.</p>'}`}};
 const NAV=[['agenda','Agenda','M5 5h14v15H5zM5 10h14M9 3v4M15 3v4'],['pedir','Pedir turno','M11 4a7 7 0 1 0 .1 0M16 16l5 5'],['negocio','Mi negocio','M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6'],['stats','Estadísticas','M5 20V11M12 20V4M19 20v-6'],['perfil','Perfil','M12 3a4 4 0 1 0 .1 0M4 21c1-9 15-9 16 0']];
 async function draw(){const n=++turno;
 if(actual)actual.classList.toggle('oculto',v!=='agenda');else siguiente();
@@ -184,6 +195,24 @@ async function cargarUsuario(s){user=s?.user||null;perf=biz=null;if(user)[perf,b
 await cargarUsuario((await db.auth.getSession()).data.session);
 try{v=sessionStorage.v||v}catch(e){}
 await draw();animar();gps();revisar();setInterval(revisar,6e4);document.addEventListener('visibilitychange',revisar)}catch(e){fail(e)}})();
+</script>
+<script>
+(()=>{
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(console.error);
+const caja=document.getElementById('instalar'),instalada=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let pedido=null,pospuesto=false;try{pospuesto=Date.now()-localStorage.instalarNo<6048e5}catch(e){}
+const cerrar=()=>{caja.hidden=true;try{localStorage.instalarNo=Date.now()}catch(e){}};
+function mostrar(){if(instalada||pospuesto)return;
+caja.innerHTML=`<div class="fila"><img src="icon-192.png" alt=""><div><b>Instalá Gooeco</b><br><small>Entrá directo desde tu pantalla de inicio</small></div><button class="p" data-a="si">${pedido?'Instalar':'Ver pasos'}</button><button data-a="no" aria-label="Cerrar">×</button></div>`;caja.hidden=false}
+const compartir='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>';
+caja.onclick=async e=>{const a=e.target.closest('button')?.dataset.a;if(a==='no')return cerrar();if(a!=='si')return;
+if(pedido){pedido.prompt();await pedido.userChoice;pedido=null;return cerrar()}
+caja.innerHTML=`<div class="fila"><div><b>Agregá Gooeco a tu inicio</b></div><button data-a="no" aria-label="Cerrar">×</button></div><ol><li>Abrí esta página en <b>Safari</b>.</li><li>Tocá <b>Compartir</b> ${compartir} (si no lo ves, tocá primero <b>•••</b>).</li><li>Deslizá y elegí <b>Agregar a inicio</b>.</li><li>Tocá <b>Agregar</b>.</li></ol>`};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();pedido=e;mostrar()});
+addEventListener('appinstalled',()=>caja.hidden=true);
+if(ios)setTimeout(mostrar,2000);
+})();
 </script>
 </body>
 </html>
