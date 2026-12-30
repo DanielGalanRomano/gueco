@@ -151,6 +151,32 @@ dialog{width:min(90vw,560px);padding:20px}
 }
 .stats>div:nth-child(3n+1){--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%205h14v15H5zM5%2010h14M9%203v4M15%203v4%27/%3E%3C/svg%3E")}.stats>div:nth-child(3n+2){--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%2013l4%204L19%207%27/%3E%3C/svg%3E")}.stats>div:nth-child(3n){--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M6%2018%2018%206M7%207h.01M17%2017h.01%27/%3E%3C/svg%3E")}
 .i.cal{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%205h14v15H5zM5%2010h14M9%203v4M15%203v4%27/%3E%3C/svg%3E")}.i.pin{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%2021s-7-6-7-12a7%207%200%200%201%2014%200c0%206-7%2012-7%2012zM12%209h.01%27/%3E%3C/svg%3E")}.i.doc{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M7%203h7l4%204v14H7zM10%2012h5M10%2016h5%27/%3E%3C/svg%3E")}.i.tienda{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%2010l2-5h12l2%205M6%2011v9h12v-9%27/%3E%3C/svg%3E")}.i.cel{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M8%203h8v18H8zM11%2018h2%27/%3E%3C/svg%3E")}
+@media(min-width:900px){
+body{background:var(--bg)}
+header img{height:33px!important}
+/* cuadros de estadísticas a la mitad */
+#m>.card.stats{justify-self:start;width:100%;max-width:640px;padding:10px;gap:10px}
+.stats>div{padding:9px}.stats b{font-size:18px}.stats small{font-size:11px}
+.stats>div::before{width:18px;height:18px;margin-bottom:4px}
+/* ficha emergente: cuadros 70% más chicos */
+dialog .card.stats{padding:6px;gap:6px;max-width:320px}
+dialog .stats>div{padding:4px;border-radius:8px}dialog .stats b{font-size:13px}dialog .stats small{font-size:9px;line-height:1.2;display:block}
+dialog .stats>div::before{width:11px;height:11px;margin-bottom:0}
+/* portada a la mitad */
+.portada .cover{height:120px!important;min-height:0!important;aspect-ratio:auto!important;padding:0!important}
+/* botones del ancho de su texto */
+.full,#m form button.p,dialog .b{width:fit-content!important;max-width:100%;justify-self:start;align-self:flex-start;padding-left:24px!important;padding-right:24px!important}
+dialog a.b{display:inline-block;margin-right:8px}
+/* historial: mismas medidas y todo alineado */
+#m>.card.hist{display:flex;flex-direction:column;gap:10px;height:360px;box-sizing:border-box;overflow:auto;align-self:start}
+.hist>*{margin:0;flex:none}
+.hist>:not(a){position:relative;padding-left:30px}
+.hist .i::before{position:absolute;left:0;top:1px;margin:0}
+.hist>b.i{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;height:2.8em;line-height:1.4}
+.hist>.price{min-height:22px}
+.hist>p{border-top:1px solid var(--l);padding-top:10px;min-height:34px}
+.hist>a.full{margin-top:auto}
+}
 </style>
 </head>
 <body>
