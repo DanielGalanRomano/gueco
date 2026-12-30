@@ -327,8 +327,7 @@ const tarjeta=t=>{const c=centros.find(c=>c.nombre===t.comercio),foto=c&&(c.port
 return `<div class="tc"><div class="img" ${bg(foto)}>${foto?'':ic(I.Todos)}</div><div class="info">${!ocu&&porVencer(t)?'<div class="pronto">Vence pronto</div>':''}<b>${esc(t.comercio)}</b><small>${esc(t.servicio)}${t.dur?', '+dura(t.dur):''}</small><small>Hoy ${t.hora} hs, ${esc(t.barrio||'')}</small>${ocu?(t.tomado?`<p class="tomado"><b>✔ Turno tomado${t.por?' por '+esc(t.por):''}${cuando(t.en)}</b></p>`:''):lugar({...t,dur:0})}</div>${ocu?'<small>Reservado</small>':`<button class="precio" onclick="${t.mio?'invitar':'enviarLink'}('${t.turno_id}')"><s>${plata(t.precio_habitual)}</s>${plata(t.precio_final)}<small>${t.mio?'Enviar':'Lo quiero'} ›</small></button>`}</div>`};
 return `<h1 class="titulo">Conseguí tu turno<br>para hoy.</h1><p class="sub">Aprovechá el momento y el precio.</p>
 <input type="search" class="buscar" placeholder="¿Qué necesitás?" aria-label="Buscar turnos" oninput="const x=llano(this.value);document.querySelectorAll('.tc').forEach(e=>e.hidden=!llano(e.textContent).includes(x))">
-<div class="cats">${[{id:'',nombre:'Todos'},...R].map(r=>`<button aria-pressed="${r.id==rubro}" onclick="rubro='${r.id}';draw()">${ic(I[r.nombre]||I.Todos)}${esc(r.nombre)}</button>`).join('')}</div>
-<div class="filtros"><label class="ck"><input type="checkbox" ${lejos?'checked':''} onchange="lejos=this.checked;draw()">Hasta 5 km más lejos</label><button type="button" onclick="gps()">Usar mi ubicación</button></div><small role="status">${gpsMsg}</small>
+<div class="filtros"><label class="ck"><input type="checkbox" ${lejos?'checked':''} onchange="lejos=this.checked;draw()">Hasta 5 km más lejos</label><button type="button" onclick="gps(true)">Usar mi ubicación</button></div><small role="status">${gpsMsg}</small>
 <h2 class="sec">Turnos disponibles cerca tuyo</h2>${l.map(tarjeta).join('')||'<p>Todavía no hay horarios libres con ese filtro.</p>'}
 <button class="medida" onclick="go('pedir')"><span>¿No encontrás lo que buscás?<b>Pedí tu turno a medida</b></span><span>›</span></button>
 ${carrusel()}`},
@@ -391,9 +390,9 @@ return k==='ya'?[n,h(t+36e5)]:k==='dos'?[n,h(t+72e5)]:k==='tarde'?[n>'13:00'?n:'
 async function pedir(f,form){[f.de,f.a]=franja(f.cu);if(f.de>=f.a)return aviso('La hora final tiene que ser posterior a la inicial.');
 const porGps=!f.z&&!!f.lat;if(porGps&&!f.lat)return aviso('Todavía no tenemos tu ubicación. Esperá un momento o elegí un barrio.');
 await q(db.from('pedidos').insert({servicio_id:+f.s,barrio_id:porGps?null:+f.z,...(porGps?{lat:+(+f.lat).toFixed(3),lng:+(+f.lng).toFixed(3)}:{}),acepta_5km:!!f.lejos,desde:f.de,hasta:f.a,precio_max:+f.max,detalle:f.detalle.trim()||null}));form.reset();quitarUbicacion(form);listo('¡Tu pedido fue publicado!')}
-function gps(){const fin=(t,ok)=>{$('#gps').classList.toggle('activo',!!ok);gpsMsg=t;if(v==='agenda')draw()},no='No pudimos usar el GPS. Elegí el barrio de la lista.';
+function gps(elegir){const fin=(t,ok)=>{$('#gps').classList.toggle('activo',!!ok);gpsMsg=t;if(v==='agenda')draw()},no='No pudimos usar el GPS. Elegí el barrio de la lista.';
 if(!navigator.geolocation)return fin(no);
-navigator.geolocation.getCurrentPosition(async p=>{try{cerca=await q(db.rpc('barrios_cercanos',{p_lat:p.coords.latitude,p_lng:p.coords.longitude}));if(cerca.length&&!barrio)barrio=cerca[0].id;fin(cerca.length?'':'No hay barrios de Gooeco cerca tuyo.',true)}catch(e){fin(no)}},()=>fin(no),{timeout:8000})}
+navigator.geolocation.getCurrentPosition(async p=>{try{cerca=await q(db.rpc('barrios_cercanos',{p_lat:p.coords.latitude,p_lng:p.coords.longitude}));if(elegir&&cerca.length&&!barrio)barrio=cerca[0].id;fin(cerca.length?'':'No hay barrios de Gooeco cerca tuyo.',true)}catch(e){fin(no)}},()=>fin(no),{timeout:8000})}
 async function cargarUsuario(s){user=s?.user||null;perf=biz=null;if(user)[perf,biz]=await Promise.all([q(db.from('perfiles').select('*').eq('id',user.id).maybeSingle()),q(db.from('comercios').select('*').eq('owner_id',user.id).maybeSingle())])}
 let tk=new URLSearchParams(location.search).get('r');
 try{if(!tk)tk=sessionStorage.reserva||null;delete sessionStorage.reserva}catch(e){}
