@@ -187,6 +187,8 @@ fieldset.tabs label{margin:0;position:relative}
 fieldset.tabs span{position:relative;overflow:hidden;background:var(--bg);color:var(--t);border:1px solid var(--l);border-radius:12px;box-shadow:0 8px 24px #1c203026;padding:12px 8px;font-size:13px}
 fieldset.tabs input:checked+span{background:var(--bg);color:var(--t);border-color:var(--c);font-weight:800}
 fieldset.tabs input:checked+span::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--c)}
+.miga{display:flex;flex-wrap:wrap;gap:8px;font-size:14px}
+.miga a{color:inherit;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -330,8 +332,9 @@ $('#gps').hidden=v!=='agenda';$('.lema').hidden=v!=='agenda';
 if(actual)actual.classList.toggle('oculto',v!=='agenda');else siguiente();
 $('#nav').innerHTML=NAV.map(([k,t,d])=>`<button aria-pressed="${v===k}" onclick="go('${k}')">${ic(d)}${t}</button>`).join('');
 try{const h=await V[v]();if(n===turno){$('#m').innerHTML=h;montarMapa()}}catch(e){if(n===turno){$('#m').innerHTML='';fail(e)}}}
-function go(x){v=x;msg='';editar=false;try{sessionStorage.v=x}catch(e){}draw().then(animar);scrollTo(0,0)}
-const entrar=async()=>{try{await q(db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}}))}catch(e){fail(e)}};
+function go(x){if(tk&&!['reserva','publico','resenas'].includes(x)){tk=null;history.replaceState(null,'',location.pathname)}v=x;msg='';editar=false;try{sessionStorage.v=x}catch(e){}draw().then(animar);scrollTo(0,0)}
+const entrar=async()=>{try{if(tk)try{sessionStorage.reserva=tk}catch(e){}
+await q(db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}}))}catch(e){fail(e)}};
 const salir=async()=>{await db.auth.signOut();user=perf=biz=null;go('agenda')};
 function contacto(id){listo('Abriendo WhatsApp…');if(!user||perf)db.from('contactos').insert({turno_id:id}).then(()=>{})}
 async function enviar(e,fn){e.preventDefault();const form=e.target,btn=form.querySelector('button.p'),f=Object.fromEntries(new FormData(form));btn.disabled=true;btn.setAttribute('aria-busy','true');try{await fn(f,form)}catch(x){fail(x)}btn.disabled=false;btn.removeAttribute('aria-busy')}
@@ -357,7 +360,8 @@ if(!navigator.geolocation)return fin(no);
 navigator.geolocation.getCurrentPosition(async p=>{try{cerca=await q(db.rpc('barrios_cercanos',{p_lat:p.coords.latitude,p_lng:p.coords.longitude}));if(cerca.length&&!barrio)barrio=cerca[0].id;fin(cerca.length?'':'No hay barrios de Gooeco cerca tuyo.',true)}catch(e){fin(no)}},()=>fin(no),{timeout:8000})}
 async function cargarUsuario(s){user=s?.user||null;perf=biz=null;if(user)[perf,biz]=await Promise.all([q(db.from('perfiles').select('*').eq('id',user.id).maybeSingle()),q(db.from('comercios').select('*').eq('owner_id',user.id).maybeSingle())])}
 let tk=new URLSearchParams(location.search).get('r');
-try{if(tk)sessionStorage.reserva=tk;else tk=sessionStorage.reserva}catch(e){}
+try{if(!tk)tk=sessionStorage.reserva||null;delete sessionStorage.reserva}catch(e){}
+const urlReserva=()=>history.replaceState(null,'','?r='+encodeURIComponent(tk));
 async function invitar(turno){const w=window.open('','_blank');
 try{const d=await q(db.rpc('invitar',{p_turno:turno}));
 const url='https://wa.me/?text='+encodeURIComponent(`Hola, soy de ${d.comercio}. Tengo este turno para vos:\n${d.detalle}\nDía: ${new Date(d.inicio).toLocaleDateString('es-AR',{timeZone:'America/Argentina/Buenos_Aires'})} a las ${hora(d.inicio)}\nDuración: ${dura(d.min)}\nPrecio: ${plata(d.precio)}\n\nTomar turno: ${location.origin+location.pathname}?r=${d.token}`);
@@ -398,7 +402,7 @@ const tomado=(txt,fn)=>`<p class="tomado" role="status"><b>✔ ${txt}</b>${fn?` 
 async function cancelar(token,turno){if(!confirm('¿Seguro que querés cancelar el turno?'))return;
 try{await q(db.rpc('cancelar_reserva',{p_token:token,p_turno:turno}));await draw();listo('Turno cancelado');revisar()}catch(e){cartel(esc(e.message),5000,'ok')}}
 V.reserva=async()=>{if(!tk)return V.agenda();if(!user)return login('Ingresá para ver tu turno');if(!perf&&!biz)return V.perfil('Cargá tus datos para continuar.');
-try{tk=await q(db.rpc('reclamar',{p_token:tk}));sessionStorage.reserva=tk}catch(e){console.error(e)}
+try{tk=await q(db.rpc('reclamar',{p_token:tk}));urlReserva()}catch(e){console.error(e)}
 let d;try{d=await q(db.rpc('ver_reserva',{p_token:tk}))}catch(e){return `<h1>No pudimos abrir el turno</h1><p>${esc(e.message)}</p><button onclick="salirReserva()">Ver turnos</button>`}
 if(d.estado==='pendiente'&&d.libre&&d.soy!==d.enviado_por){try{await q(db.rpc('confirmar_reserva',{p_token:tk}));d.estado='confirmado';
 if(avisado!==tk){avisado=tk;cartel('¡Tomaste el turno! Cuando se termine podrás dejar una reseña.',6000,'ok');revisar();aHistorial();return ''}}catch(e){console.error(e);cartel(esc(e.message),5000,'ok')}}
@@ -407,7 +411,9 @@ let en=null;if(ok){try{en=await q(db.rpc('momento_tomado',{p_token:tk}))}catch(e
 let pt={};try{pt=await q(db.rpc('partes_reserva',{p_token:tk}))||{}}catch(e){console.error(e)}
 let fin=null;try{fin=new Date(await q(db.rpc('fin_turno',{p_token:tk})))}catch(e){console.error(e)}
 const terminado=ok&&fin&&fin<=new Date();
-return `<h1>${ok?'Tu turno':'Tomar turno'}</h1>${ok?tomado((d.soy==='paciente'?'¡Tomaste el turno!':esc(d.paciente)+' tomó el turno')+(en?' Tomado'+cuando(en):''),new Date(d.inicio)>new Date()?"cancelar(tk,null)":''):''}<div class="card"><b>${esc(d.detalle)}</b><div>${new Date(d.inicio).toLocaleDateString('es-AR',{timeZone:'America/Argentina/Buenos_Aires'})} a las ${hora(d.inicio)}</div>${fin?`<div>Duración: ${dura(Math.round((fin-new Date(d.inicio))/6e4))}</div>`:''}<div class="price">${plata(d.precio)}</div><div>${foto('comercio',pt.comercio,pt.logo,d.comercio)}<div>${esc(d.comercio)}</div>${rep(d.rep_comercio,'comercio',pt.comercio)}</div><div>${foto('paciente',pt.paciente,pt.foto,d.paciente)}<div>${esc(d.paciente)}</div>${rep(d.rep_paciente,'paciente',pt.paciente)}</div></div>
+const diaAR=x=>new Date(x).toLocaleDateString('es-AR',{timeZone:'America/Argentina/Buenos_Aires'});
+const miga=ok?`<nav class="miga" aria-label="Ruta"><a href="./" onclick="event.preventDefault();aHistorial()">Historial de turnos</a><span aria-hidden="true">→</span><span aria-current="page">Turno tomado ${diaAR(d.inicio)===diaAR(new Date())?'de hoy':'del '+diaAR(d.inicio)}</span></nav>`:'';
+return `${miga}<h1>${ok?'Tu turno':'Tomar turno'}</h1>${ok?tomado((d.soy==='paciente'?'¡Tomaste el turno!':esc(d.paciente)+' tomó el turno')+(en?' Tomado'+cuando(en):''),new Date(d.inicio)>new Date()?"cancelar(tk,null)":''):''}<div class="card"><b>${esc(d.detalle)}</b><div>${new Date(d.inicio).toLocaleDateString('es-AR',{timeZone:'America/Argentina/Buenos_Aires'})} a las ${hora(d.inicio)}</div>${fin?`<div>Duración: ${dura(Math.round((fin-new Date(d.inicio))/6e4))}</div>`:''}<div class="price">${plata(d.precio)}</div><div>${foto('comercio',pt.comercio,pt.logo,d.comercio)}<div>${esc(d.comercio)}</div>${rep(d.rep_comercio,'comercio',pt.comercio)}</div><div>${foto('paciente',pt.paciente,pt.foto,d.paciente)}<div>${esc(d.paciente)}</div>${rep(d.rep_paciente,'paciente',pt.paciente)}</div></div>
 <a class="b full" target="_blank" rel="noopener" href="${esc(wa(d.whatsapp,'Hola, te escribo por el turno de Gooeco.'))}">${ok?'Chatear':'Chatear'}</a>
 ${d.estado==='cancelado'?'<p><b>Este turno fue cancelado.</b> Avisale a la otra persona por el chat.</p>':ok&&!terminado?'<p><b>Cuando se termine el turno podrás dejar una reseña.</b></p>':ok?(d.ya_resene?'<p>Ya dejaste tu reseña.</p>':`<form onsubmit="enviar(event,resenar)"><h1>Reseña de ${esc(d.soy==='paciente'?d.comercio:d.paciente)}</h1><div class="estrellas" role="radiogroup" aria-label="Estrellas">${[5,4,3,2,1].map(n=>`<input type="radio" id="e${n}" name="estrellas" value="${n}" required><label for="e${n}" title="${n} de 5">★</label>`).join('')}</div>${tabs('atencion','Atención')}${tabs('profesionalismo','Profesionalismo')}<label>Comentario<textarea name="comentario" rows="3" maxlength="500"></textarea></label><p role="alert"></p><button class="p full">Publicar reseña</button></form>`)
 :!d.libre?'<p>Este turno ya fue tomado o venció.</p>':d.soy===d.enviado_por?'<p>Esperando que la otra persona confirme.</p>':'<button class="p full tomar" onclick="confirmar(this)">Tomar turno</button>'}
@@ -429,7 +435,7 @@ for(const k of ['perfil','stats']){const base=V[k];V[k]=async(...a)=>await base(
 [B,R,S]=await Promise.all(['barrios','rubros','servicios'].map(t=>q(db.from(t).select('*').order('id'))));
 await cargarUsuario((await db.auth.getSession()).data.session);
 try{v=sessionStorage.v||v}catch(e){}
-if(tk)v='reserva';
+if(tk){v='reserva';urlReserva()}else if(v==='reserva')v='agenda';
 await draw();animar();gps();revisar();setInterval(revisar,6e4);avisarResenas();setInterval(avisarResenas,6e4);recordar();setInterval(recordar,6e4);document.addEventListener('visibilitychange',recordar);document.addEventListener('visibilitychange',revisar)}catch(e){fail(e)}})();
 </script>
 <script>
