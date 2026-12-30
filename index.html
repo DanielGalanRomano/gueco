@@ -248,7 +248,7 @@ const [e,mine,asks]=await Promise.all([q(db.rpc('estadisticas_comercio',{p_comer
 const s=e[0];
 return `<div class="portada"><div class="cover" ${bg(biz.portada_url)}></div><button class="editar" onclick="editar=true;draw()">${ic('M4 20h4L19 9l-4-4L4 16zM13 7l4 4')}Editar perfil</button></div><div class="head"><div class="logo" ${bg(biz.logo_url)}></div><div><b>${esc(biz.nombre)}</b><br><small>${esc(B.find(b=>b.id===biz.barrio_id)?.nombre)}</small></div></div>
 <div class="card stats"><div><b>${s.ofrecidos}</b><small>Turnos de último minuto ofrecidos</small></div><div><b>${s.concretados}</b><small>Turnos concretados</small></div><div><b>${s.disponibilidad_optimizada}%</b><small>Disponibilidad optimizada con Gooeco</small></div></div>
-<form class="card" onsubmit="enviar(event,publicar)"><b>Cargar un horario de hoy</b><label>Detalle del turno<textarea name="detalle" rows="2" maxlength="120" required placeholder="Especificá de qué se trata el turno: ej. turno de nutrición para gente obesa"></textarea></label><label>Categoría<select name="r" required>${opts(R)}</select></label><div class="two">${field('h','Hora','','time')}${field('v','Precio habitual ($)','','number','min="1"')}</div><small>Sin precio se muestra como reservado.</small>${alerta()}<button class="p full">Publicar (libres con 30% menos)</button></form>
+<form class="card" onsubmit="enviar(event,publicar)"><b>Cargar un horario de hoy</b><label>Detalle del turno<textarea name="detalle" rows="2" maxlength="120" required placeholder="Especificá de qué se trata el turno: ej. turno de nutrición para gente obesa"></textarea></label><label>Categoría<select name="r" required>${opts(R)}</select></label><div class="two">${field('h','Hora','','time')}${field('dur','Duración (minutos)',60,'number','required min="5" max="480"')}${field('v','Precio habitual ($)','','number','min="1"')}</div><small>Sin precio se muestra como reservado.</small>${alerta()}<button class="p full">Publicar (libres con 30% menos)</button></form>
 ${mine.map(t=>`<div class="r"><time>${hora(t.inicio)}</time><div>${esc(t.detalle||S.find(x=>x.id===t.servicio_id)?.nombre)}</div>${t.estado==='ocupado'&&t.precio_habitual?'<b>Tomado</b> ':''}${t.estado==='libre'||(t.estado==='ocupado'&&t.precio_habitual)?`<button onclick="concretar('${t.id}')">Marcar concretado</button>`:t.estado}</div>`).join('')}
 <h1>Personas buscando turno</h1>${biz.verificado?asks.map(a=>`<div class="r free"><div><b>${esc(a.nombre+' '+a.apellido)}</b><div>${esc(a.servicio)}, de ${a.desde.slice(0,5)} a ${a.hasta.slice(0,5)}</div>${a.detalle?`<div>“${esc(a.detalle)}”</div>`:''}<small>Hasta ${plata(a.precio_max)}, ${esc(a.barrio)}${a.km!=null?`, a ${String(a.km).replace('.',',')} km`:''}</small></div>${ofrecer(a,mine)}</div>`).join('')||'<p>Todavía no hay pedidos cerca.</p>':'<p>Vas a ver los pedidos cuando verifiquemos tu negocio.</p>'}`}};
 const NAV=[['agenda','Turnos','M8 5h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4zM4.5 10h15M8.5 3v4M15.5 3v4'],['pedir','Pedir turno','M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM16.2 16.2 20 20'],['negocio','Mi negocio','M5 11v6a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-6M5.6 5.5C6 4.6 6.800 4 7.8 4h8.4c1 0 1.800.6 2.2 1.5L20 9a2.7 2.7 0 0 1-5.300.5 2.8 2.8 0 0 1-5.4 0A2.7 2.7 0 0 1 4 9zM10 20v-3a2 2 0 0 1 4 0v3'],['stats','Estadísticas','M6 19v-6M12 19V5M18 19v-9'],['perfil','Perfil','M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM5 20c0-3.300 3.100-5 7-5s7 1.700 7 5']];
@@ -274,7 +274,7 @@ const d={nombre,barrio_id:+f.z,whatsapp,direccion,lat:f.lat?+f.lat:null,lng:f.ln
 const t=db.from('comercios');biz=await q((biz?t.update(d).eq('id',biz.id):t.insert(d)).select().single());go('negocio');listo('¡Tu negocio fue guardado!')}
 async function publicar(f){const detalle=f.detalle.trim();if(!detalle)return aviso('Contá de qué se trata el turno.');
 const gen=S.find(x=>x.rubro_id==f.r&&x.nombre.startsWith('Turno de '));if(!gen)return aviso('Falta configurar esa categoría en la base.');const inicio=`${hoy()}T${f.h}:00-03:00`;if(f.v&&new Date(inicio)<new Date())return aviso('Ese horario ya pasó.');
-await q(db.from('turnos').insert({comercio_id:biz.id,servicio_id:gen.id,detalle,inicio,precio_habitual:f.v?+f.v:null,estado:f.v?'libre':'ocupado'}));listo(f.v?'¡Tu turno fue cargado!':'¡Tu horario reservado fue cargado!');draw();revisar()}
+await q(db.from('turnos').insert({comercio_id:biz.id,servicio_id:gen.id,detalle,inicio,duracion_min:+f.dur,precio_habitual:f.v?+f.v:null,estado:f.v?'libre':'ocupado'}));listo(f.v?'¡Tu turno fue cargado!':'¡Tu horario reservado fue cargado!');draw();revisar()}
 async function concretar(id){try{await q(db.from('turnos').update({estado:'concretado'}).eq('id',id));listo('¡Turno marcado como concretado!');draw()}catch(e){fail(e)}}
 async function pedir(f,form){if(f.de>=f.a)return aviso('La hora final tiene que ser posterior a la inicial.');
 const porGps=!f.z&&!!f.lat;if(porGps&&!f.lat)return aviso('Todavía no tenemos tu ubicación. Esperá un momento o elegí un barrio.');
@@ -296,22 +296,34 @@ return l.length?`<div><select aria-label="Turno a ofrecer">${l.map(t=>`<option v
 const rep=r=>r.cantidad?`★ ${String(r.promedio).replace('.',',')} (${r.cantidad})`:'Sin reseñas todavía';
 const tabs=(n,t)=>`<fieldset class="tabs"><legend>${t}</legend>${[['regular','Regular'],['buena','Buena'],['muy_buena','Muy buena']].map(([k,l])=>`<label><input type="radio" name="${n}" value="${k}" required><span>${l}</span></label>`).join('')}</fieldset>`;
 function salirReserva(){tk=null;try{delete sessionStorage.reserva}catch(e){}history.replaceState(null,'',location.pathname);go('agenda')}
-async function confirmar(btn){btn.disabled=true;try{await q(db.rpc('confirmar_reserva',{p_token:tk}));await draw();listo('¡Turno tomado!');revisar()}catch(e){btn.disabled=false;cartel(esc(e.message),5000,'ok')}}
+async function confirmar(btn){btn.disabled=true;try{await q(db.rpc('confirmar_reserva',{p_token:tk}));await draw();cartel('¡Tomaste el turno! Cuando se termine podrás dejar una reseña.',6000,'ok');revisar()}catch(e){btn.disabled=false;cartel(esc(e.message),5000,'ok')}}
 async function resenar(f){await q(db.rpc('dejar_resena',{p_token:tk,p_estrellas:+f.estrellas,p_atencion:f.atencion,p_profesionalismo:f.profesionalismo,p_comentario:f.comentario}));await draw();listo('¡Gracias por tu reseña!')}
+let avisado=null;
 V.reserva=async()=>{if(!tk)return V.agenda();if(!user)return login('Ingresá para ver tu turno');if(!perf&&!biz)return V.perfil('Cargá tus datos para continuar.');
 let d;try{d=await q(db.rpc('ver_reserva',{p_token:tk}))}catch(e){return `<h1>No pudimos abrir el turno</h1><p>${esc(e.message)}</p><button onclick="salirReserva()">Ver turnos</button>`}
+if(d.estado!=='confirmado'&&d.libre&&d.soy!==d.enviado_por){try{await q(db.rpc('confirmar_reserva',{p_token:tk}));d.estado='confirmado';
+if(avisado!==tk){avisado=tk;cartel('¡Tomaste el turno! Cuando se termine podrás dejar una reseña.',6000,'ok');revisar()}}catch(e){console.error(e);cartel(esc(e.message),5000,'ok')}}
 const ok=d.estado==='confirmado';
+let terminado=false;if(ok){try{terminado=new Date(await q(db.rpc('fin_turno',{p_token:tk})))<=new Date()}catch(e){console.error(e)}}
 return `<h1>${ok?'Turno tomado':'Tomar turno'}</h1><div class="card"><b>${esc(d.detalle)}</b><div>${new Date(d.inicio).toLocaleDateString('es-AR',{timeZone:'America/Argentina/Buenos_Aires'})} a las ${hora(d.inicio)}</div><div class="price">${plata(d.precio)}</div><div>${esc(d.comercio)}: ${rep(d.rep_comercio)}</div><div>${esc(d.paciente)}: ${rep(d.rep_paciente)}</div></div>
-<a class="b full" target="_blank" rel="noopener" href="${esc(wa(d.whatsapp,'Hola, te escribo por el turno de Gooeco.'))}">${ok?'Chatear':'Chatear antes de tomarlo'}</a>
-${ok?(d.ya_resene?'<p>Ya dejaste tu reseña.</p>':`<form onsubmit="enviar(event,resenar)"><h1>Reseña de ${esc(d.soy==='paciente'?d.comercio:d.paciente)}</h1><div class="estrellas" role="radiogroup" aria-label="Estrellas">${[5,4,3,2,1].map(n=>`<input type="radio" id="e${n}" name="estrellas" value="${n}" required><label for="e${n}" title="${n} de 5">★</label>`).join('')}</div>${tabs('atencion','Atención')}${tabs('profesionalismo','Profesionalismo')}<label>Comentario<textarea name="comentario" rows="3" maxlength="500"></textarea></label><p role="alert"></p><button class="p full">Publicar reseña</button></form>`)
+<a class="b full" target="_blank" rel="noopener" href="${esc(wa(d.whatsapp,'Hola, te escribo por el turno de Gooeco.'))}">${ok?'Chatear':'Chatear'}</a>
+${ok&&!terminado?'<p><b>Cuando se termine el turno podrás dejar una reseña.</b></p>':ok?(d.ya_resene?'<p>Ya dejaste tu reseña.</p>':`<form onsubmit="enviar(event,resenar)"><h1>Reseña de ${esc(d.soy==='paciente'?d.comercio:d.paciente)}</h1><div class="estrellas" role="radiogroup" aria-label="Estrellas">${[5,4,3,2,1].map(n=>`<input type="radio" id="e${n}" name="estrellas" value="${n}" required><label for="e${n}" title="${n} de 5">★</label>`).join('')}</div>${tabs('atencion','Atención')}${tabs('profesionalismo','Profesionalismo')}<label>Comentario<textarea name="comentario" rows="3" maxlength="500"></textarea></label><p role="alert"></p><button class="p full">Publicar reseña</button></form>`)
 :!d.libre?'<p>Este turno ya fue tomado o venció.</p>':d.soy===d.enviado_por?'<p>Esperando que la otra persona confirme.</p>':'<button class="p full" onclick="confirmar(this)">Tomar turno</button>'}
 <button class="full" onclick="salirReserva()">Ver turnos</button>`};
+const avisadas=new Set();
+async function avisarResenas(){if(!user||document.hidden)return;try{for(const p of await q(db.rpc('resenas_pendientes'))){const k=user.id+p.token;if(avisadas.has(k))continue;avisadas.add(k);
+cartel(`<b>${p.soy==='comercio'?'Calificá al paciente':'Calificá tu atención'}</b><div>${esc(p.nombre)}</div><a class="b p" href="?r=${esc(p.token)}">Dejar reseña</a>`,3e4,'ok')}}catch(e){console.error(e)}}
+async function bloqueRep(){if(!user)return '';try{const d=await q(db.rpc('mi_reputacion'));
+const fila=(t,o={})=>`<div>${t}: Muy buena ${o?.muy_buena||0}, Buena ${o?.buena||0}, Regular ${o?.regular||0}</div>`;
+const card=(t,r)=>r?`<div class="card"><b>${t}</b><div class="price">${rep(r)}</div>${r.cantidad?fila('Atención',r.atencion)+fila('Profesionalismo',r.profesionalismo):''}${(r.comentarios||[]).map(c=>`<p>“${esc(c)}”</p>`).join('')}</div>`:'';
+return card('Mi reputación como paciente',d.paciente)+card('Reputación de mi consultorio o negocio',d.comercio)}catch(e){console.error(e);return ''}}
+for(const k of ['perfil','stats']){const base=V[k];V[k]=async(...a)=>await base(...a)+await bloqueRep()}
 (async()=>{try{if(!db)throw Error('sin librería');
 [B,R,S]=await Promise.all(['barrios','rubros','servicios'].map(t=>q(db.from(t).select('*').order('id'))));
 await cargarUsuario((await db.auth.getSession()).data.session);
 try{v=sessionStorage.v||v}catch(e){}
 if(tk)v='reserva';
-await draw();animar();gps();revisar();setInterval(revisar,6e4);document.addEventListener('visibilitychange',revisar)}catch(e){fail(e)}})();
+await draw();animar();gps();revisar();setInterval(revisar,6e4);avisarResenas();setInterval(avisarResenas,6e4);document.addEventListener('visibilitychange',revisar)}catch(e){fail(e)}})();
 </script>
 <script>
 (()=>{
