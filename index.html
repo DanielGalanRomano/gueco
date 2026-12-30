@@ -177,6 +177,16 @@ dialog a.b{display:inline-block;margin-right:8px}
 .hist>p{border-top:1px solid var(--l);padding-top:10px;min-height:34px}
 .hist>a.full{margin-top:auto}
 }
+/* reseña: estrellas clicables y opciones con estilo de aviso */
+.estrellas input,fieldset.tabs input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;margin:0;padding:0;border:0;pointer-events:none}
+.estrellas{gap:4px;width:fit-content;justify-content:flex-start;margin-bottom:8px}
+.estrellas label{font-size:40px;line-height:48px;width:48px;text-align:center;margin:0;padding:0;color:#c5c8d3;opacity:1}
+.estrellas input:checked~label,.estrellas label:hover,.estrellas label:hover~label{color:#f5b301;opacity:1}
+fieldset.tabs{gap:8px;margin:0 0 12px;padding:0}fieldset.tabs legend{font-weight:700;margin-bottom:6px;padding:0}
+fieldset.tabs label{margin:0;position:relative}
+fieldset.tabs span{position:relative;overflow:hidden;background:var(--bg);color:var(--t);border:1px solid var(--l);border-radius:12px;box-shadow:0 8px 24px #1c203026;padding:12px 8px;font-size:13px}
+fieldset.tabs input:checked+span{background:var(--bg);color:var(--t);border-color:var(--c);font-weight:800}
+fieldset.tabs input:checked+span::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--c)}
 </style>
 </head>
 <body>
