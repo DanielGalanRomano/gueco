@@ -365,7 +365,7 @@ async function draw(){const n=++turno;
 $('#gps').hidden=true;$('.lema').hidden=true;$('#zona').hidden=v!=='agenda';$('.cab').hidden=v==='pedir';
 if(actual)actual.classList.toggle('oculto',v!=='agenda');else siguiente();
 $('#nav').innerHTML=NAV.map(([k,t,d])=>`<button aria-pressed="${v===k}" onclick="go('${k}')">${ic(d)}${t}</button>`).join('');
-try{const h=await V[v]();if(n===turno){$('#m').innerHTML=h;$('#zona').innerHTML=`<option value="">Todos los barrios</option>${zonas(barrio)}`;montarMapa()}}catch(e){if(n===turno){$('#m').innerHTML='';fail(e)}}}
+try{const h=await V[v]();if(n===turno){$('#m').innerHTML=h;$('#zona').innerHTML=`<option value="">Todos los barrios</option>${zonas(barrio)}`;montarMapa();const c=$('.cats'),x=c&&c.querySelector('[aria-pressed=true]');if(x)c.scrollLeft=x.offsetLeft-c.offsetLeft-(c.clientWidth-x.offsetWidth)/2}}catch(e){if(n===turno){$('#m').innerHTML='';fail(e)}}}
 function go(x){if(tk&&!['reserva','publico','resenas'].includes(x)){tk=null;history.replaceState(null,'',location.pathname)}v=x;msg='';editar=false;try{sessionStorage.v=x}catch(e){}draw().then(animar);scrollTo(0,0)}
 const entrar=async()=>{try{if(tk)try{sessionStorage.reserva=tk}catch(e){}
 await q(db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}}))}catch(e){fail(e)}};
