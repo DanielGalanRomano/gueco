@@ -186,15 +186,17 @@ const listo=t=>cartel(esc(t),2000,'ok');
 function siguiente(){if(actual||v!=='agenda')return;let t;while((t=cola.shift())&&!porVencer(t));if(!t)return;
 vistos.add(t.turno_id);try{sessionStorage.vistos=JSON.stringify([...vistos])}catch(e){}
 actual=cartel(`<div class="pronto">Está por vencer: hoy a las ${esc(t.hora)}</div>${datos(t)}<button class="b p" onclick="enviarLink('${esc(t.turno_id)}')">Lo quiero</button>`,Math.min(3e5,falta(t)),'vence');actual.id_turno=t.turno_id}
+let ultima=null;
 async function revisar(){if(document.hidden)return;try{const l=await q(db.rpc('agenda_hoy',{p_rubro:null,p_barrio:null,p_mas_5km:false}));
+const firma=l.map(t=>t.turno_id+t.estado).sort().join();if(ultima!==null&&firma!==ultima&&v==='agenda'&&!$('#ficha').open)draw();ultima=firma;
 const libres=l.filter(porVencer).sort((a,b)=>falta(a)-falta(b));
 await cargarLugares(libres);cola=libres.filter(t=>!vistos.has(t.turno_id));
 if(actual&&!libres.some(t=>t.turno_id===actual.id_turno))actual.cerrar();siguiente()}catch(e){console.error(e)}}
 const animar=()=>{const m=$('#m');m.classList.remove('in');void m.offsetWidth;m.classList.add('in');setTimeout(()=>m.classList.remove('in'),500)};
 let lugares={},mapa=null,pin=null;
 async function cargarLugares(l){const ids=l.map(t=>t.turno_id).filter(Boolean);if(!ids.length)return;
-try{const ts=await q(db.from('turnos').select('id,comercio_id,detalle,duracion_min').in('id',ids)),cs=await q(db.from('comercios').select('id,direccion,lat,lng').in('id',[...new Set(ts.map(t=>t.comercio_id))]));
-ts.forEach(t=>{l.filter(x=>x.turno_id===t.id).forEach(x=>x.dur=t.duracion_min);if(t.detalle)l.filter(x=>x.turno_id===t.id).forEach(x=>x.servicio=t.detalle);const c=cs.find(c=>c.id===t.comercio_id);if(c?.lat!=null&&c.lng!=null)lugares[t.id]=c;else delete lugares[t.id]})}catch(e){console.error(e)}}
+try{const ts=await q(db.from('turnos').select('id,comercio_id,detalle,duracion_min,precio_habitual').in('id',ids)),cs=await q(db.from('comercios').select('id,direccion,lat,lng').in('id',[...new Set(ts.map(t=>t.comercio_id))]));
+ts.forEach(t=>{l.filter(x=>x.turno_id===t.id).forEach(x=>{x.dur=t.duracion_min;x.tomado=x.estado==='ocupado'&&!!t.precio_habitual});if(t.detalle)l.filter(x=>x.turno_id===t.id).forEach(x=>x.servicio=t.detalle);const c=cs.find(c=>c.id===t.comercio_id);if(c?.lat!=null&&c.lng!=null)lugares[t.id]=c;else delete lugares[t.id]})}catch(e){console.error(e)}}
 const lugar=t=>(t.dur?`<div>Duración: ${dura(t.dur)}</div>`:'')+(lugares[t.turno_id]?`<button type="button" class="lugar" onclick="verMapa('${esc(t.turno_id)}')">${esc(lugares[t.turno_id].direccion||'Ver ubicación')}</button>`:'');
 function verMapa(id){const c=lugares[id];if(!c)return;const a=+c.lat,o=+c.lng,d=$('#ubicacion');
 d.innerHTML=`<b>${esc(c.direccion||'Ubicación')}</b><iframe title="Mapa" src="https://www.openstreetmap.org/export/embed.html?bbox=${o-.004},${a-.003},${o+.004},${a+.003}&layer=mapnik&marker=${a},${o}"></iframe><div class="two"><a class="b p" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${a},${o}">Cómo llegar</a><button type="button" onclick="this.closest('dialog').close()">Cerrar</button></div>`;d.showModal()}
@@ -230,7 +232,7 @@ ${carrusel()}
 <div class="f"><small role="status">${gpsMsg}</small>
 <div class="cerca">${cerca.slice(0,2).map(c=>`<button class="${c.id==barrio?'p':''}" onclick="barrio=${c.id};draw()">${esc(c.nombre)}<span>${String(c.km).replace('.',',')} km</span></button>`).join('')}
 <select aria-label="Barrio" onchange="barrio=this.value;draw()"><option value="">Todos los barrios</option>${zonas(barrio)}</select></div><label class="ck"><input type="checkbox" ${lejos?'checked':''} onchange="lejos=this.checked;draw()">Puedo ir hasta 5 km más lejos</label></div>
-<h1>Agenda de hoy</h1>${l.map(t=>t.estado==='ocupado'?`<div class="r"><time>${t.hora}</time><div>${esc(t.servicio)}, reservado</div></div>`:
+<h1>Agenda de hoy</h1>${l.map(t=>t.estado==='ocupado'?`<div class="r"><time>${t.hora}</time><div>${esc(t.servicio)}${t.tomado?`<small> ${esc(t.comercio)}${t.dur?', '+dura(t.dur):''}</small><p class="tomado"><b>✔ Tomado</b></p>`:', reservado'}</div></div>`:
 `<div class="r free"><time>${t.hora}</time><div>${porVencer(t)?'<div class="pronto">Vence pronto</div>':''}${rubro||Date.now()-new Date(t.creado_en)<36e5?'<div class="new">¡Agregado recientemente!</div>':''}<b>Se liberó este horario</b><div>${esc(t.servicio)}</div><small>${esc(t.comercio)}, ${esc(t.barrio)}</small>${lugar(t)}<div><s>${plata(t.precio_habitual)}</s> <span class="price">${plata(t.precio_final)}</span></div></div><button class="b p" onclick="enviarLink('${t.turno_id}')">Lo quiero</button></div>`).join('')||'<p>Todavía no hay horarios libres con ese filtro.</p>'}
 <button class="full" onclick="go('pedir')">Pedir un turno a mi medida</button>`},
 async pedir(){if(!user)return login('Pedí tu turno');if(!perf)return V.perfil('Cargá tus datos para que el comercio pueda contactarte.');
