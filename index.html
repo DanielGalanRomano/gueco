@@ -125,6 +125,32 @@ button.tomar{background:#159242;border-color:#159242;color:#fff}
 .foto{width:56px;height:56px;min-height:0;padding:0;border-radius:50%;background:#8883 center/cover;cursor:pointer}
 form.card.cargar{border:2px solid var(--c);box-shadow:0 8px 24px #002db833}
 .cargar h2{color:var(--c);font-size:1.1rem;margin:0 0 4px}
+@media(min-width:900px){
+body{zoom:1;font-size:15px;background:var(--s);padding-left:240px}
+html body #app{max-width:none;width:auto;margin:0;padding:24px 40px 40px}
+html body nav{top:0;bottom:0;right:auto;width:240px;max-width:none;margin:0;flex-direction:column;justify-content:flex-start;gap:6px;border-radius:0;padding:28px 14px}
+html body nav button{display:flex;align-items:center;justify-content:flex-start;gap:14px;font-size:15px;padding:13px 16px;border-radius:12px}
+html body nav [aria-pressed=true]{background:#ffffff26}
+h1{font-size:24px}small,header div{font-size:13px}
+#m{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;align-items:start}
+#m>*{grid-column:1/-1;margin:0;min-width:0}
+#m>.r,#m>.card.hist{grid-column:auto}
+#m>.r,#m>.card,#m>form{background:var(--bg);box-shadow:0 2px 10px #1c203012}
+#m>.r{border:1px solid var(--l);padding:18px;align-self:stretch}
+#m>form{max-width:820px;padding:24px;border-radius:16px}
+.card{border-radius:16px;padding:20px}
+.portada .cover{height:240px}
+.stats{gap:20px}.stats b{font-size:34px}
+.stats>div{background:var(--s);border-radius:14px;padding:18px}
+.stats>div::before,.hist .i::before{content:"";display:inline-block;background:var(--c);-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.stats>div::before{display:block;width:34px;height:34px;margin:0 auto 8px}
+.hist .i::before{width:18px;height:18px;margin-right:10px;vertical-align:-3px}
+.hist{display:grid;gap:8px;align-content:start}
+#toasts{left:auto;right:24px;margin:0;width:390px}
+dialog{width:min(90vw,560px);padding:20px}
+}
+.stats>div:nth-child(3n+1){--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%205h14v15H5zM5%2010h14M9%203v4M15%203v4%27/%3E%3C/svg%3E")}.stats>div:nth-child(3n+2){--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%2013l4%204L19%207%27/%3E%3C/svg%3E")}.stats>div:nth-child(3n){--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M6%2018%2018%206M7%207h.01M17%2017h.01%27/%3E%3C/svg%3E")}
+.i.cal{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%205h14v15H5zM5%2010h14M9%203v4M15%203v4%27/%3E%3C/svg%3E")}.i.pin{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%2021s-7-6-7-12a7%207%200%200%201%2014%200c0%206-7%2012-7%2012zM12%209h.01%27/%3E%3C/svg%3E")}.i.doc{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M7%203h7l4%204v14H7zM10%2012h5M10%2016h5%27/%3E%3C/svg%3E")}.i.tienda{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%2010l2-5h12l2%205M6%2011v9h12v-9%27/%3E%3C/svg%3E")}.i.cel{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M8%203h8v18H8zM11%2018h2%27/%3E%3C/svg%3E")}
 </style>
 </head>
 <body>
@@ -324,9 +350,9 @@ async function resenar(f){await q(db.rpc('dejar_resena',{p_token:tk,p_estrellas:
 let avisado=null;
 V.historial=async()=>{if(!user)return login('Historial');const h=await q(db.rpc('historial'));
 const dia=x=>new Date(x).toLocaleDateString('es-AR',{timeZone:'America/Argentina/Buenos_Aires'});
-const card=(x,estado,extra)=>`<div class="card"><b>${esc(x.detalle)}</b><div>${dia(x.inicio)} a las ${hora(x.inicio)}, ${dura(x.duracion_min)}</div>${x.precio_final!=null?`<div class="price">${plata(x.precio_final)}</div>`:''}${estado}${extra}${x.token?`<a class="b full" href="?r=${esc(x.token)}">Ver turno</a>`:''}</div>`;
-const mios=h.tomados.map(x=>card(x,x.estado==='cancelado'?'<p>Cancelado</p>':`<p class="tomado"><b>✔ Tomado${cuando(x.confirmado_en)}</b></p>`,`<div>${esc(x.comercio)}</div><small>${esc(x.direccion)}</small>`)).join('');
-const dados=h.ofrecidos.map(x=>card(x,x.paciente?`<p class="tomado"><b>✔ Tomado por ${esc(x.paciente)}${cuando(x.tomado_en)}</b></p>`:`<p>${x.turno==='concretado'?'Concretado':x.turno==='ocupado'?'Reservado':new Date(x.inicio)>new Date()?'Libre':'Venció sin tomarse'}</p>`,`${x.celular?`<div>Celular: ${esc(x.celular)}</div>`:''}${x.creado_en?`<small>Publicado${cuando(x.creado_en)}</small>`:''}`)).join('');
+const card=(x,estado,extra)=>`<div class="card hist"><b class="i doc">${esc(x.detalle)}</b><div class="i cal">${dia(x.inicio)} a las ${hora(x.inicio)}, ${dura(x.duracion_min)}</div>${x.precio_final!=null?`<div class="price">${plata(x.precio_final)}</div>`:''}${estado}${extra}${x.token?`<a class="b full" href="?r=${esc(x.token)}">Ver turno</a>`:''}</div>`;
+const mios=h.tomados.map(x=>card(x,x.estado==='cancelado'?'<p>Cancelado</p>':`<p class="tomado"><b>✔ Tomado${cuando(x.confirmado_en)}</b></p>`,`<div class="i tienda">${esc(x.comercio)}</div><div class="i pin">${esc(x.direccion)}</div>`)).join('');
+const dados=h.ofrecidos.map(x=>card(x,x.paciente?`<p class="tomado"><b>✔ Tomado por ${esc(x.paciente)}${cuando(x.tomado_en)}</b></p>`:`<p>${x.turno==='concretado'?'Concretado':x.turno==='ocupado'?'Reservado':new Date(x.inicio)>new Date()?'Libre':'Venció sin tomarse'}</p>`,`${x.celular?`<div class="i cel">Celular: ${esc(x.celular)}</div>`:''}${x.creado_en?`<small>Publicado${cuando(x.creado_en)}</small>`:''}`)).join('');
 return `<h1>Turnos que tomé</h1>${mios||'<p>Todavía no tomaste turnos.</p>'}${biz?`<h1>Turnos que ofrecí</h1>${dados||'<p>Todavía no ofreciste turnos.</p>'}`:''}`};
 const volver='<button class="full" onclick="go(previa)">Volver</button>';
 V.publico=async()=>{if(!pf)return V.agenda();const p=await traer();return `${foto(pf.tipo,p.id,p.foto,p.nombre)}<h1>${esc(p.nombre)}</h1><div class="card">${rep(p.resumen,pf.tipo,p.id)}</div>${volver}`};
