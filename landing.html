@@ -4,88 +4,80 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gooeco. Aprovechá el día, aprovechá el precio.</title>
-<meta name="description" content="Turnos de último momento con 30% menos en peluquería, estética, masajes, uñas y salud. Gratis e ilimitado por 6 meses.">
+<meta name="description" content="Turnos de último momento con 30% menos. Tomalos al instante, con historial, reseñas y aviso antes del turno.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
 <style>
-:root{--c:#002bb4;--s:#f3f5fb;--l:#e3e6f0;--m:#5b6178;color-scheme:light}
-*{box-sizing:border-box}
-body{margin:0;background:#fff;color:#1c2030;font:15px/1.55 Manrope,system-ui,sans-serif}
-.w{max-width:920px;margin:auto;padding:0 18px}
-header{display:flex;justify-content:space-between;align-items:center;padding-top:14px}
-a.b{display:inline-block;background:var(--c);color:#fff;text-decoration:none;font-weight:800;border-radius:10px;padding:10px 18px}
-h1{font-size:clamp(30px,6vw,46px);line-height:1.1;letter-spacing:-.03em;margin:0 0 12px}
-h2{font-size:23px;letter-spacing:-.02em;margin:48px 0 14px}
-.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px;align-items:center;padding-top:40px}
-.slot{border:2px dashed var(--c);border-radius:16px;padding:18px}
-.slot s{color:var(--m)}.slot strong{font-size:30px}
-.o{background:var(--s);border-radius:10px;padding:10px 14px;margin:8px 0;color:var(--c)}
-.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
-.g div{border:1px solid var(--l);border-radius:14px;padding:16px}.g b{color:var(--c)}.g p{margin:6px 0 0}
-.t{overflow-x:auto}
-table{border-collapse:collapse;min-width:720px;width:100%;font-size:13px}
-th,td{border-bottom:1px solid var(--l);padding:10px;text-align:left;vertical-align:top}
-td:last-child,th:last-child{background:#f5f5f5;font-weight:600}
-th:last-child{color:var(--c)}
-td:last-child{padding-left:32px;position:relative}
-td:last-child::before{content:"";position:absolute;left:12px;top:13px;width:6px;height:11px;border:solid #15a34a;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
-.ic{fill:none;stroke:var(--c);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block;margin-bottom:8px}
-h2 .ic{display:inline;vertical-align:-5px;margin:0 8px 0 0}
+:root{--c:#002bb4;--g:#159242;--s:#f3f5fb;--l:#e3e6f0;--m:#5b6178;color-scheme:light}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:#1c2030;font:16px/1.6 Manrope,system-ui,sans-serif}
+.w{max-width:1120px;margin:auto;padding:0 20px}
+a.b{display:inline-block;background:var(--c);color:#fff;text-decoration:none;font-weight:800;border-radius:12px;padding:12px 22px;transition:transform .25s cubic-bezier(.3,1.6,.5,1),box-shadow .25s}
+a.b:hover{transform:translateY(-3px);box-shadow:0 10px 24px #002bb445}a.b.alt{background:#fff;color:var(--c)}
+header{display:flex;justify-content:space-between;align-items:center;padding-top:14px;padding-bottom:14px}
+.hero{position:relative;overflow:hidden;background:#001a6e;color:#fff}
+.hero>i{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;animation:foto 18s infinite}
+.hero>i:nth-child(1){background-image:url(portada1.jpg),linear-gradient(120deg,#002bb4,#001456)}
+.hero>i:nth-child(2){background-image:url(portada2.jpg),linear-gradient(240deg,#1748d8,#001a6e);animation-delay:6s}
+.hero>i:nth-child(3){background-image:url(portada3.jpg),linear-gradient(60deg,#001456,#0a3ccc);animation-delay:12s}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000c3de6,#000c3d66)}
+@keyframes foto{0%{opacity:0;transform:scale(1)}8%,33%{opacity:1}42%{opacity:0;transform:scale(1.12)}100%{opacity:0}}
+.in{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:40px;align-items:center;min-height:560px;padding-top:56px;padding-bottom:56px}
+h1{font-size:clamp(34px,6vw,60px);line-height:1.05;letter-spacing:-.035em;margin:0 0 18px}
+h2{font-size:clamp(26px,3.5vw,36px);line-height:1.2;letter-spacing:-.025em;margin:80px 0 24px}
+.ticket{background:#fff;color:#1c2030;border-radius:22px;padding:26px;max-width:360px;width:100%;justify-self:center;box-shadow:0 30px 60px #0006;animation:flota 6s ease-in-out infinite}
+.ticket strong{font-size:34px;color:var(--c)}
+.estado{display:grid;margin-top:14px}.estado span{grid-area:1/1;text-align:center;border-radius:12px;padding:12px;font-weight:800}
+.estado span:first-child{background:var(--c);color:#fff;animation:antes 6s infinite}
+.estado span:last-child{color:var(--g);border:2px solid var(--g);animation:despues 6s infinite}
+@keyframes flota{50%{transform:translateY(-12px)}}
+@keyframes antes{0%,40%{opacity:1;transform:scale(1)}45%{transform:scale(.93)}50%,95%{opacity:0}}
+@keyframes despues{0%,48%{opacity:0;transform:scale(.8)}55%,92%{opacity:1;transform:scale(1)}100%{opacity:0}}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.g article{border:1px solid var(--l);border-radius:18px;padding:24px;transition:transform .3s,box-shadow .3s,opacity .6s}
+.g article:hover{transform:translateY(-6px);box-shadow:0 18px 40px #002bb41f}
+.g svg{width:30px;height:30px;fill:none;stroke:var(--c);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+h3{margin:12px 0 4px;font-size:18px}p{margin:0 0 14px}.g p{color:var(--m);margin:0}
+.js .r{opacity:0;translate:0 34px}.js .r.v{opacity:1;translate:0 0}.r{transition:opacity .6s,translate .7s cubic-bezier(.2,1.3,.4,1),transform .3s,box-shadow .3s!important}
+.g article:nth-child(3n+2){transition-delay:.1s!important}.g article:nth-child(3n){transition-delay:.2s!important}
+.t{overflow-x:auto}table{border-collapse:collapse;min-width:720px;width:100%;font-size:13px}
+th,td{border-bottom:1px solid var(--l);padding:12px;text-align:left;vertical-align:top}
+td:last-child,th:last-child{background:var(--s);font-weight:600}th:last-child{color:var(--c)}
 small{color:var(--m)}
-details{border:1px solid var(--l);border-radius:16px;padding:0 18px;margin-bottom:10px}
-details[open]{border-color:var(--c)}
-summary{cursor:pointer;font-weight:800;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 0}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"";flex:none;width:9px;height:9px;border:solid var(--c);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 0}
-details[open] summary::after{transform:rotate(225deg);margin-top:4px}
-details p{margin:0 0 15px}
+details{border:1px solid var(--l);border-radius:16px;padding:0 20px;margin-bottom:10px}details[open]{border-color:var(--c)}
+summary{cursor:pointer;font-weight:800;padding:16px 0}
+.fin{background:var(--c);color:#fff;border-radius:24px;padding:40px 24px;text-align:center;margin-top:80px}.fin h2{margin:0 0 20px}
 footer{padding-top:40px;padding-bottom:100px}
-.wa{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;background:#25d366;display:grid;place-items:center}
-.banner,.banner img{display:block;width:100%;height:auto}
-.banner{padding-bottom:24px}
+.wa{position:fixed;z-index:5;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;background:#25d366;display:grid;place-items:center}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.hero>i:first-child{opacity:1}.estado span:first-child{display:none}.js .r{opacity:1;translate:0 0}}
 </style>
+<script>if('IntersectionObserver' in window)document.documentElement.className='js'</script>
 </head>
 <body>
-<a class="banner" href="./"><picture><source media="(max-width:600px)" srcset="banner.png" width="900" height="552"><img src="banner.png" width="1800" height="601" alt="Gooeco. Aprovechá el momento y el precio. Pedí tu turno a medida para el día."></picture></a>
-<header class="w"><img src="logo.png" alt="Gooeco" height="30"><a class="b" href="./">Ver turnos de hoy</a></header>
+<header class="w"><img src="logo.png" alt="Gooeco" height="36"><a class="b" href="./">Ver turnos de hoy</a></header>
+<section class="hero"><i></i><i></i><i></i>
+<div class="w in"><div><h1>Aprovechá el día, aprovechá el precio.</h1><p>Turnos que se liberan hoy, con 30% menos y cerca de tu barrio. Tomalos al instante.</p><p><a class="b alt" href="./">Buscar un turno</a></p><p><b>Comercios: todo gratis por 6 meses, sin límite de turnos.</b></p></div>
+<div class="ticket" aria-label="Ejemplo ilustrativo de un turno"><b>14:30, se liberó este horario</b><div>Corte y color, 1 h</div><s>$20.000</s> <strong>$14.000</strong><div class="estado"><span>Lo quiero</span><span>✔ Turno tomado por Juan P.</span></div><small>Ejemplo ilustrativo</small></div></div></section>
 <main class="w">
-<section class="hero">
-<div><h1>Aprovechá el día, aprovechá el precio.</h1><p>Turnos que se liberan hoy, con 30% menos, cerca de tu barrio. Los coordinás directo con el comercio por WhatsApp.</p><p><a class="b" href="./">Buscar un turno</a></p><p><b>Comercios: todo gratis por 6 meses, sin límite de turnos.</b></p></div>
-<div><div class="o">13:30, corte reservado</div><div class="slot"><b>14:30, se liberó este horario</b><br>Corte y color<br><s>$20.000</s> <strong>$14.000</strong></div><div class="o">15:30, color reservado</div><small>Ejemplo ilustrativo.</small></div>
-</section>
-
-<h2><svg class="ic" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .1 0M12 7v5l3 2"/></svg>La ventaja del turno de último momento</h2>
-<p>Una cancelación deja una hora sin facturar. Gooeco la muestra en la agenda del día para que alguien de la zona la tome.</p>
-<div class="g">
-<div><svg class="ic" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6"/></svg><b>Para el comercio</b><p>Publicás el horario libre en un momento y medís cuántos concretaste.</p></div>
-<div><svg class="ic" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8zM7.5 8.5h.01"/></svg><b>Para vos</b><p>Pagás 30% menos y conseguís turno el mismo día.</p></div>
-<div><svg class="ic" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg><b>También al revés</b><p>Pedís lo que necesitás, a qué hora y cuánto querés pagar, y un comercio cercano te contacta.</p></div>
-<div><svg class="ic" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6-7-12a7 7 0 0 1 14 0c0 6-7 12-7 12zM12 7a2 2 0 1 0 .1 0"/></svg><b>Cerca tuyo</b><p>Filtrás por barrio o sumás hasta 5 km si no te molesta ir más lejos.</p></div>
-</div>
-
-<h2><svg class="ic" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M5 7h14M5 7l-3 7h6zM19 7l-3 7h6zM8 20h8"/></svg>Cómo nos comparamos</h2>
-<div class="t"><table>
+<h2>Para quien busca turno</h2><div class="g"><article class="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6-7-12a7 7 0 0 1 14 0c0 6-7 12-7 12zM12 7a2 2 0 1 0 .1 0"/></svg><h3>Turnos cerca tuyo</h3><p>Filtrás por rubro y barrio, usás tu ubicación o sumás hasta 5 km.</p></article><article class="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg><h3>El primero se lo queda</h3><p>Tocás “Lo quiero”, el turno queda tomado y se abre WhatsApp para avisarle al comercio.</p></article><article class="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><h3>Pedido a medida</h3><p>Decís qué necesitás, en qué horario y cuánto querés pagar.</p></article><article class="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/></svg><h3>Aviso una hora antes</h3><p>Con la app abierta, ves los detalles del turno y el mapa si es presencial.</p></article><article class="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v15H5zM5 10h14M9 3v4M15 3v4"/></svg><h3>Historial y cancelación</h3><p>Todos tus turnos con fecha y hora. Podés cancelar antes de que empiecen.</p></article><article class="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6 1-4 4 1 7-6-3-6 3 1-7-4-4 6-1z"/></svg><h3>Reseñas que valen</h3><p>Al terminar el turno calificás con estrellas, atención y profesionalismo.</p></article></div>
+<h2>Para comercios y profesionales</h2><div class="g"><article class="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .1 0M12 7v5l3 2"/></svg><h3>Publicá en un momento</h3><p>Detalle, hora, duración de 15 min a 2 h, precio y modalidad presencial u online.</p></article><article class="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg><h3>Enviá el turno por WhatsApp</h3><p>Mandás el link a tu paciente o cliente y lo toma desde ahí.</p></article><article class="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg><h3>Sabés quién y cuándo</h3><p>El horario figura como tomado, con el nombre y la hora.</p></article><article class="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6 1-4 4 1 7-6-3-6 3 1-7-4-4 6-1z"/></svg><h3>Reputación de ambos lados</h3><p>Vos calificás a quien asistió y tu perfil muestra promedio y reseñas.</p></article><article class="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19v-6M12 19V5M18 19v-9"/></svg><h3>Estadísticas</h3><p>Turnos ofrecidos, concretados, consultas e ingresos.</p></article><article class="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v15H5zM5 10h14M9 3v4M15 3v4"/></svg><h3>En celular y en la compu</h3><p>Una vista pensada para el teléfono y otra a pantalla completa.</p></article></div>
+<h2>Cómo nos comparamos</h2><div class="t"><table>
 <tr><th></th><th>Competencia 1</th><th>Competencia 2</th><th>Competencia 3</th><th>Gooeco</th></tr>
 <tr><th>Precio de los planes pagos</th><td>Desde $14.900 por mes</td><td>Desde $12.000 por mes</td><td>De $25.000 a $55.000 por mes, con facturación anual</td><td>Todo gratis por 6 meses, ilimitado</td></tr>
 <tr><th>Plan gratis</th><td>Hasta 100 turnos por mes, ampliable con condiciones</td><td>Hasta 100 reservas por mes y 3 agendas</td><td>Perfil en directorio, sin calendario de reservas</td><td>6 meses sin límites</td></tr>
 <tr><th>Rubros</th><td>Salud</td><td>Negocios de servicios</td><td>Salud</td><td>Peluquería, estética, masajes, uñas, salud y psicología</td></tr>
 <tr><th>Reserva con anticipación</th><td>Sí</td><td>Sí</td><td>Sí, en planes pagos</td><td>Sin reserva anticipada: es para hoy</td></tr>
-<tr><th>Recordatorios automáticos</th><td>Sí, por WhatsApp en planes o packs pagos</td><td>Sí, por WhatsApp en planes pagos</td><td>Sí, en planes pagos</td><td>Sin recordatorios: coordinás directo por WhatsApp</td></tr>
+<tr><th>Recordatorios automáticos</th><td>Sí, por WhatsApp en planes o packs pagos</td><td>Sí, por WhatsApp en planes pagos</td><td>Sí, en planes pagos</td><td>Aviso en la app una hora antes del turno</td></tr>
 <tr><th>Cobro online</th><td>Sí, con cargo según el plan</td><td>Sí, con comisión según el plan</td><td>Sí, con comisión</td><td>Sin cobro online: pagás al comercio</td></tr>
 <tr><th>Turnos de último momento con descuento</th><td>No lo publica</td><td>No lo publica</td><td>No lo publica</td><td>Sí, 30% menos</td></tr>
 <tr><th>Pedido con tu horario y presupuesto</th><td>No lo publica</td><td>No lo publica</td><td>No lo publica</td><td>Sí</td></tr>
 </table></div>
 <small>Precios en pesos argentinos según información pública relevada entre agosto y noviembre de 2026. Pueden cambiar.</small>
-
-<h2><svg class="ic" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>Preguntas frecuentes</h2>
-<details><summary>¿Cuánto cuesta para un comercio?</summary><p>Nada durante los primeros 6 meses, con turnos ilimitados. Antes de que termine ese período te avisamos las condiciones para seguir.</p></details>
-<details><summary>¿Cómo sumo mi negocio?</summary><p>Entrás a la app, tocás Mi negocio, ingresás con Gmail y cargás nombre, barrio, fotos y tu WhatsApp.</p></details>
-<details><summary>¿Cómo reservo?</summary><p>Tocás “Lo quiero” y se abre WhatsApp con el mensaje armado. El turno queda confirmado cuando el comercio te responde.</p></details>
-<details><summary>¿Cómo se paga el turno?</summary><p>Directamente al comercio. Gooeco no cobra ni procesa pagos.</p></details>
-<details><summary>¿Quién ve mi celular?</summary><p>Si publicás un pedido, los comercios verificados cercanos ven tu nombre y celular para contactarte.</p></details>
-<details><summary>¿Tengo que descargar algo?</summary><p>No. Gooeco funciona desde el navegador del celular.</p></details>
+<h2>Preguntas frecuentes</h2><details><summary>¿Cuánto cuesta para un comercio?</summary><p>Nada durante los primeros 6 meses, con turnos ilimitados. Antes de que termine ese período te avisamos las condiciones para seguir.</p></details><details><summary>¿Cómo sumo mi negocio?</summary><p>Entrás a la app, tocás Mi negocio, ingresás con Gmail y cargás nombre, barrio, fotos y tu WhatsApp.</p></details><details><summary>¿Cómo reservo?</summary><p>Tocás “Lo quiero”. El turno queda tomado en el momento y se abre WhatsApp para avisarle al comercio.</p></details><details><summary>¿Puedo cancelar?</summary><p>Sí, antes de la hora de inicio. El horario vuelve a quedar libre.</p></details><details><summary>¿Cuándo puedo dejar una reseña?</summary><p>Cuando termina el turno. Califican el paciente o cliente y el comercio.</p></details><details><summary>¿Cómo se paga el turno?</summary><p>Directamente al comercio. Gooeco no cobra ni procesa pagos.</p></details><details><summary>¿Quién ve mis datos?</summary><p>La agenda muestra tu nombre y la inicial de tu apellido en el turno que tomaste. El comercio ve tu nombre y celular. Si publicás un pedido, también los ven los comercios verificados.</p></details><details><summary>¿Tengo que descargar algo?</summary><p>No. Gooeco funciona desde el navegador del celular o de la compu.</p></details>
+<div class="fin r"><h2>Hoy hay un horario esperándote</h2><a class="b alt" href="./">Ver turnos de hoy</a></div>
 <footer><img src="logo.png" alt="Gooeco" height="30"><br><small>Gooeco. Aprovechá el día, aprovechá el precio.</small></footer>
 </main>
 <a class="wa" href="https://wa.me/5491137991082?text=Hola%2C%20quiero%20saber%20m%C3%A1s%20sobre%20Gooeco" target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp">
 <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M3 21l1.7-5A9 9 0 1 1 8 19.3z"/><path d="M9 8c-1 3 4 8 7 7l.5-2-2.500-1-1 1c-1.500-.5-2.500-1.500-3-3l1-1-1-2.500z"/></svg></a>
+<script>if(document.documentElement.className==='js'){const io=new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting){e.target.classList.add('v');io.unobserve(e.target)}}),{threshold:.15});document.querySelectorAll('.r').forEach(e=>io.observe(e))}</script>
 </body>
 </html>
